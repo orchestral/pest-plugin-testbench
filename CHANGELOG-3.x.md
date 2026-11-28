@@ -2,7 +2,9 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/pest-plugin-testbench`.
 
-## Unreleased
+## 3.4.0
+
+Released: 2026-11-28
 
 ### Added
 
