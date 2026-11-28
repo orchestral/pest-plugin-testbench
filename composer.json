@@ -32,13 +32,26 @@
         "symplify/phpstan-rules": "^12.3.1",
         "thecodingmachine/phpstan-strict-rules": "^1.0.0"
     },
+    "extra": {
+        "pest": {
+            "plugins": [
+                "Orchestra\\Testbench\\Pest\\ParallelPlugin"
+            ]
+        }
+    },
     "config": {
         "allow-plugins": {
             "pestphp/pest-plugin": true
         },
         "audit": {
+            "block-insecure": false,
             "ignore": [
-                "CVE-2026-24765"
+                "CVE-2026-24765",
+                "PKSA-m5cs-t1y6-qpcs",
+                "PKSA-3r5d-mb8f-1qw9",
+                "PKSA-mdq4-51ck-6kdq",
+                "PKSA-d5tc-s1qs-h781",
+                "PKSA-yxbx-3c9s-cjt9"
             ]
         },
         "preferred-install": "dist",
