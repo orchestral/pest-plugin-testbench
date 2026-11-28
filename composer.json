@@ -36,6 +36,13 @@
             ]
         }
     },
+    "extra": {
+        "pest": {
+            "plugins": [
+                "Orchestra\\Testbench\\Pest\\ParallelPlugin"
+            ]
+        }
+    },
     "config": {
         "allow-plugins": {
             "pestphp/pest-plugin": true
