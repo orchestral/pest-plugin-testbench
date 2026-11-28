@@ -2,6 +2,14 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/pest-plugin-testbench`.
 
+## 2.3.0
+
+Released: 2026-11-28
+
+### Added
+
+* Add `Orchestra\Testbench\Pest\ParallelPlugin` to set `LARAVEL_PARALLEL_TESTING` environment variable when running Pest in parallel.
+
 ## 2.2.0
 
 Released: 2026-02-23
