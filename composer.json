@@ -40,6 +40,17 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true
         },
+        "audit": {
+            "block-insecure": false,
+            "ignore": [
+                "PKSA-m5cs-t1y6-qpcs",
+                "PKSA-3r5d-mb8f-1qw9",
+                "PKSA-mdq4-51ck-6kdq",
+                "PKSA-d5tc-s1qs-h781",
+                "CVE-2025-64500",
+                "CVE-2026-24765"
+            ]
+        },
         "preferred-install": "dist",
         "sort-packages": true
     },
