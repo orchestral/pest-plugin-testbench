@@ -29,6 +29,7 @@ jobs:
           - 11
         dependencies:
           - "highest"
+          - "lowest"
         experimental:
           - false
         exclude:
