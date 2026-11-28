@@ -14,7 +14,7 @@ use Pest\Plugins\Concerns\HandleArguments;
  *
  * @internal
  */
-final class Plugin implements HandlesArguments
+final class ParallelPlugin implements HandlesArguments
 {
     use HandleArguments;
 

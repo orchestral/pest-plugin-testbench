@@ -32,7 +32,7 @@
     "extra": {
         "pest": {
             "plugins": [
-                "Orchestra\\Testbench\\Pest\\Plugin"
+                "Orchestra\\Testbench\\Pest\\ParallelPlugin"
             ]
         }
     },

@@ -1,6 +1,6 @@
 <?php
 
-use Orchestra\Testbench\Pest\Plugin;
+use Orchestra\Testbench\Pest\ParallelPlugin;
 
 beforeEach(function () {
     $this->originalEnv = $_ENV;
@@ -17,14 +17,14 @@ afterEach(function () {
 });
 
 it('does nothing when not running in parallel', function () {
-    $arguments = (new Plugin)->handleArguments(['vendor/bin/pest', '--recreate-databases']);
+    $arguments = (new ParallelPlugin)->handleArguments(['vendor/bin/pest', '--recreate-databases']);
 
     expect($arguments)->toBe(['vendor/bin/pest', '--recreate-databases']);
     expect($_ENV)->not->toHaveKey('LARAVEL_PARALLEL_TESTING');
 });
 
 it('sets LARAVEL_PARALLEL_TESTING when running in parallel', function (string $option) {
-    $arguments = (new Plugin)->handleArguments(['vendor/bin/pest', $option]);
+    $arguments = (new ParallelPlugin)->handleArguments(['vendor/bin/pest', $option]);
 
     expect($arguments)->toBe(['vendor/bin/pest', $option]);
     expect($_ENV)
@@ -34,7 +34,7 @@ it('sets LARAVEL_PARALLEL_TESTING when running in parallel', function (string $o
 })->with(['--parallel', '-p']);
 
 it('handles database options when running in parallel', function () {
-    $arguments = (new Plugin)->handleArguments(['vendor/bin/pest', '--parallel', '--recreate-databases', '--drop-databases']);
+    $arguments = (new ParallelPlugin)->handleArguments(['vendor/bin/pest', '--parallel', '--recreate-databases', '--drop-databases']);
 
     expect($arguments)->toBe(['vendor/bin/pest', '--parallel']);
     expect($_ENV)

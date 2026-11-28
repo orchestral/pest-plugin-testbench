@@ -6,7 +6,7 @@ This changelog references the relevant changes (bug and security fixes) done to 
 
 ### Added
 
-* Add `Orchestra\Testbench\Pest\Plugin` to set `LARAVEL_PARALLEL_TESTING` environment variable when running Pest in parallel.
+* Add `Orchestra\Testbench\Pest\ParallelPlugin` to set `LARAVEL_PARALLEL_TESTING` environment variable when running Pest in parallel.
 
 ## 3.3.0
 
