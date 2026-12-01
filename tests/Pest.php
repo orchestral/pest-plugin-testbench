@@ -16,14 +16,3 @@ use Orchestra\Testbench\Pest\Tests\TestCase;
 
 uses(DuskTestCase::class)->in('Browser');
 uses(TestCase::class)->in('Unit', 'Feature');
-
-/*
-|--------------------------------------------------------------------------
-| Parallel Testing
-|--------------------------------------------------------------------------
-|
-| Parallel workers share the same Laravel skeleton, so give each worker its own cached
-| services manifest. Otherwise workers may replace "bootstrap/cache/services.php" at
-| the same time, which fails on Windows with "Access is denied".
-|
-*/
