@@ -2,12 +2,6 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/pest-plugin-testbench`.
 
-## Unreleased
-
-### Changes
-
-* Require `orchestra/testbench-core` versions where `Orchestra\Testbench\Concerns\WithFixtures` supports parallel testing: `^9.24.0|^10.16.0`.
-
 ## 3.4.0
 
 Released: 2026-11-28
