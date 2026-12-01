@@ -27,7 +27,3 @@ uses(TestCase::class)->in('Unit', 'Feature');
 | the same time, which fails on Windows with "Access is denied".
 |
 */
-
-if (! empty($_SERVER['TEST_TOKEN'])) {
-    $_SERVER['APP_SERVICES_CACHE'] = $_ENV['APP_SERVICES_CACHE'] = "bootstrap/cache/services-{$_SERVER['TEST_TOKEN']}.php";
-}

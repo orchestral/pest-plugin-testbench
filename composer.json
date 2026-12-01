@@ -19,7 +19,7 @@
     "require": {
         "php": "^8.1",
         "orchestra/testbench": "^8.37|^9.16",
-        "orchestra/testbench-core": "^8.45.0|^9.24.0",
+        "orchestra/testbench-core": "^8.45.1|^9.24.1",
         "pestphp/pest": "^2.36",
         "pestphp/pest-plugin-laravel": "^2.2"
     },
