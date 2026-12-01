@@ -47,24 +47,31 @@ class TestCase extends \Orchestra\Testbench\TestCase
 uses(Tests\TestCase::class)->in('Feature');
 ```
 
-Testbench package features can then be configured directly in your test files:
+### `defineEnvironment()`
 
 ```php
-// tests/Feature/ExampleTest.php
-
 use Illuminate\Foundation\Application;
 
 use function Orchestra\Testbench\Pest\defineEnvironment;
-use function Orchestra\Testbench\Pest\defineRoutes;
 
 defineEnvironment(function (Application $app) {
     $app['config']->set('example.enabled', true);
 });
+```
+
+### `defineRoutes()`
+
+```php
+use function Orchestra\Testbench\Pest\defineRoutes;
 
 defineRoutes(function ($router) {
     $router->get('/hello', fn () => 'Hello World');
 });
+```
 
+### Example test
+
+```php
 it('can define the package environment and routes', function () {
     expect(config('example.enabled'))->toBeTrue();
 
@@ -74,7 +81,9 @@ it('can define the package environment and routes', function () {
 });
 ```
 
-Use `setUp()` to extend Testbench's per-test setup. Call the provided `$parent` closure to preserve the default setup:
+### `setUp()`
+
+Call the provided `$parent` closure to preserve Testbench's default per-test setup:
 
 ```php
 use function Orchestra\Testbench\Pest\setUp;
@@ -86,17 +95,22 @@ setUp(function ($parent) {
 });
 ```
 
-Database migrations and seeders can also be configured with callbacks:
+### `defineDatabaseMigrations()`
 
 ```php
 use function Orchestra\Testbench\Pest\defineDatabaseMigrations;
-use function Orchestra\Testbench\Pest\defineDatabaseSeeders;
 
 defineDatabaseMigrations(function () {
     $this->artisan('migrate', [
-        '--path' => __DIR__.'/../database/migrations',
+        '--path' => \Orchestra\Testbench\package_path('database/migrations'),
     ]);
 });
+```
+
+### `defineDatabaseSeeders()`
+
+```php
+use function Orchestra\Testbench\Pest\defineDatabaseSeeders;
 
 defineDatabaseSeeders(function () {
     $this->seed(\Database\Seeders\ExampleSeeder::class);
