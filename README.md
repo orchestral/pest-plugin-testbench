@@ -74,6 +74,35 @@ it('can define the package environment and routes', function () {
 });
 ```
 
+Use `setUp()` to extend Testbench's per-test setup. Call the provided `$parent` closure to preserve the default setup:
+
+```php
+use function Orchestra\Testbench\Pest\setUp;
+
+setUp(function ($parent) {
+    $parent();
+
+    $this->app['config']->set('example.enabled', true);
+});
+```
+
+Database migrations and seeders can also be configured with callbacks:
+
+```php
+use function Orchestra\Testbench\Pest\defineDatabaseMigrations;
+use function Orchestra\Testbench\Pest\defineDatabaseSeeders;
+
+defineDatabaseMigrations(function () {
+    $this->artisan('migrate', [
+        '--path' => __DIR__.'/../database/migrations',
+    ]);
+});
+
+defineDatabaseSeeders(function () {
+    $this->seed(\Database\Seeders\ExampleSeeder::class);
+});
+```
+
 <!--
 ## Official Documentation
 
