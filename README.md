@@ -149,7 +149,7 @@ Every request from the browser is handled by the test's application instance. Us
 ```php
 use function Orchestra\Testbench\Pest\beforeBrowserRequest;
 
-beforeBrowserRequest(function ($request) {
+beforeBrowserRequest(function ($app, $config) {
     \Acme\Package::flushState();
 });
 
@@ -160,7 +160,7 @@ it('can visit the dashboard', function () {
 
 Like `defineWebRoutes()`, call `beforeBrowserRequest()` at the top of the test file: the callback runs for every test in that file.
 
-`beforeBrowserRequest()` also works with [Testbench Dusk](https://github.com/orchestral/testbench-dusk) when it serves the application itself. The Dusk server runs in its own process, so the callback is serialized and sent there with `beforeServingApplication()`: it can't use `$this` or variables from the test, and a `beforeServingApplication()` call in the test replaces it.
+`beforeBrowserRequest()` also works with [Testbench Dusk](https://github.com/orchestral/testbench-dusk) when it serves the application itself. The Dusk server runs in its own process, so the callback is passed to `beforeServingApplication()`, which serializes it and runs it for each request the server handles. The callback can't use `$this` or variables from the test, and a `beforeServingApplication()` call in the test replaces it.
 
 <!--
 ## Official Documentation

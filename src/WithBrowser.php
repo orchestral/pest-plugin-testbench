@@ -54,7 +54,7 @@ trait WithBrowser
      *
      * The application is long-lived here, so use it to reset state that would otherwise leak between requests.
      *
-     * @param  \Closure(\Illuminate\Http\Request):void  $callback
+     * @param  \Closure(\Illuminate\Foundation\Application, \Illuminate\Contracts\Config\Repository):void  $callback
      */
     protected function beforeBrowserRequest(Closure $callback): void
     {
