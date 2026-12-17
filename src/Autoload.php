@@ -7,7 +7,6 @@ use Illuminate\Support\Arr;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Pest\Plugin;
 use Pest\Support\Backtrace;
-use Pest\TestSuite;
 
 Plugin::uses(WithPest::class);
 
@@ -114,25 +113,10 @@ function beforeApplicationDestroyed(Closure $callback): void
 /**
  * Define a callback to run before each request the browser makes, when the test case uses `WithBrowser`.
  *
- * Call it inside a test or `beforeEach()` to register it for that test only, or at the top of the file
- * to register it for every test in the file.
- *
  * @param  \Closure(\Illuminate\Http\Request):void  $callback
  */
 function beforeBrowserRequest(Closure $callback): void
 {
-    $test = TestSuite::getInstance()->test;
-
-    if ($test !== null) {
-        if (! method_exists($test, 'beforeBrowserRequest')) {
-            throw new \LogicException(\sprintf('[%s] must use the [%s] trait to call beforeBrowserRequest().', $test::class, WithBrowser::class));
-        }
-
-        $test->beforeBrowserRequest($callback);
-
-        return;
-    }
-
     Hook::attach('@beforeBrowserRequest', Backtrace::testFile(), $callback);
 }
 

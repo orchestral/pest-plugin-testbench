@@ -158,7 +158,7 @@ it('can visit the dashboard', function () {
 });
 ```
 
-Called at the top of the file, the callback runs for every test in that file. Call `beforeBrowserRequest()` inside a test or `beforeEach()` to register it for that test only.
+Like `defineWebRoutes()`, call `beforeBrowserRequest()` at the top of the test file: the callback runs for every test in that file.
 
 <!--
 ## Official Documentation
