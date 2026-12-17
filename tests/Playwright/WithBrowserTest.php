@@ -10,16 +10,11 @@ defineWebRoutes(function ($router) {
     $router->get('/goodbye', fn () => '<h1>Goodbye World</h1>');
 });
 
-/**
- * A page-object style helper: Pest cannot see `visit()` from the test itself.
- */
-function openPage(string $path)
-{
-    return visit($path);
-}
+// These tests call `$this->visit()` rather than `visit()`: Pest only detects a bare `visit(` call, so
+// `WithBrowser` alone has to mark them as browser tests.
 
 it('runs browser tests that do not call visit() directly', function () {
-    openPage('/hello')->assertSee('Hello World');
+    $this->visit('/hello')->assertSee('Hello World');
 });
 
 it('runs callbacks before each browser request', function () {
@@ -29,8 +24,8 @@ it('runs callbacks before each browser request', function () {
         $GLOBALS['browser-requests'][] = $request->path();
     });
 
-    openPage('/hello')->assertSee('Hello World');
-    openPage('/goodbye')->assertSee('Goodbye World');
+    $this->visit('/hello')->assertSee('Hello World');
+    $this->visit('/goodbye')->assertSee('Goodbye World');
 
     expect($GLOBALS['browser-requests'])->toBe(['hello', 'goodbye']);
 });
@@ -38,7 +33,7 @@ it('runs callbacks before each browser request', function () {
 it('does not run callbacks registered by a previous test', function () {
     $GLOBALS['browser-requests'] = [];
 
-    openPage('/hello')->assertSee('Hello World');
+    $this->visit('/hello')->assertSee('Hello World');
 
     expect($GLOBALS['browser-requests'])->toBe([]);
 })->depends('it runs callbacks before each browser request');
