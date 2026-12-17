@@ -15,6 +15,6 @@ use Orchestra\Testbench\Pest\Tests\TestCase;
 |
 */
 
-uses(DuskTestCase::class)->in('Browser');
+uses(DuskTestCase::class)->in('Dusk');
 uses(TestCase::class)->in('Unit', 'Feature');
 uses(PlaywrightTestCase::class)->in('Playwright');

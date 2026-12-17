@@ -23,7 +23,7 @@
 >
     <testsuites>
         <testsuite name="default">
-            <directory suffix=".php">./tests/Browser</directory>
+            <directory suffix=".php">./tests/Dusk</directory>
         </testsuite>
     </testsuites>
     <source>
