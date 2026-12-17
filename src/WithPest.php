@@ -146,6 +146,41 @@ trait WithPest
     }
 
     /**
+     * Set up the test case using Pest.
+     *
+     * @internal
+     */
+    protected function setUpWithPest(): void
+    {
+        $this->setUpBeforeBrowserRequestForDuskUsingPest();
+    }
+
+    /**
+     * Pass the file's `beforeBrowserRequest()` callback to the Testbench Dusk server.
+     *
+     * The Dusk server builds a fresh application in its own process for every request, so the callback is
+     * sent with `beforeServingApplication()`, which serializes it for the server.
+     */
+    protected function setUpBeforeBrowserRequestForDuskUsingPest(): void
+    {
+        if (! method_exists($this, 'beforeServingApplication')) {
+            return;
+        }
+
+        if (! ($callback = Hook::unpack('@beforeBrowserRequest', self::$__filename)) instanceof \Closure) {
+            return;
+        }
+
+        $this->beforeServingApplication(static function ($app) use ($callback): void {
+            \Orchestra\Testbench\Pest\Http\Middleware\BeforeBrowserRequest::flushCallbacks();
+            \Orchestra\Testbench\Pest\Http\Middleware\BeforeBrowserRequest::$callbacks[] = $callback;
+
+            $app->make(\Illuminate\Contracts\Http\Kernel::class)
+                ->prependMiddleware(\Orchestra\Testbench\Pest\Http\Middleware\BeforeBrowserRequest::class);
+        });
+    }
+
+    /**
      * Reset refresh database state.
      *
      * @return $this

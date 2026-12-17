@@ -160,6 +160,8 @@ it('can visit the dashboard', function () {
 
 Like `defineWebRoutes()`, call `beforeBrowserRequest()` at the top of the test file: the callback runs for every test in that file.
 
+`beforeBrowserRequest()` also works with [Testbench Dusk](https://github.com/orchestral/testbench-dusk) when it serves the application itself. The Dusk server runs in its own process, so the callback is serialized and sent there with `beforeServingApplication()`: it can't use `$this` or variables from the test, and a `beforeServingApplication()` call in the test replaces it.
+
 <!--
 ## Official Documentation
 
