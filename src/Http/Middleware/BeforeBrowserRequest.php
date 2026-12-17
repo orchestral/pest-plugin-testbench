@@ -3,7 +3,7 @@
 namespace Orchestra\Testbench\Pest\Http\Middleware;
 
 use Closure;
-use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
 /**

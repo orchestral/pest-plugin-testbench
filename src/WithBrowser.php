@@ -33,7 +33,7 @@ trait WithBrowser
         $this->app->make(HttpKernel::class)->prependMiddleware(BeforeBrowserRequest::class);
 
         if (($callback = Hook::unpack('@beforeBrowserRequest', TestSuite::getInstance()->getFilename())) instanceof Closure) {
-            $this->beforeBrowserRequest(PestClosure::bind($callback, $this));
+            $this->beforeBrowserRequest(PestClosure::bind($callback, $this, static::class));
         }
 
         $this->markAsBrowserTest();
