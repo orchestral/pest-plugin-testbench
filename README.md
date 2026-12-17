@@ -147,16 +147,18 @@ abstract class BrowserTestCase extends \Orchestra\Testbench\TestCase
 Every request from the browser is handled by the test's application instance. Use `beforeBrowserRequest()` to reset state that would otherwise leak between requests, as you would for Laravel Octane:
 
 ```php
-beforeEach(function () {
-    $this->beforeBrowserRequest(function ($request) {
-        \Acme\Package::flushState();
-    });
+use function Orchestra\Testbench\Pest\beforeBrowserRequest;
+
+beforeBrowserRequest(function ($request) {
+    \Acme\Package::flushState();
 });
 
 it('can visit the dashboard', function () {
     visit('/dashboard')->assertSee('Dashboard');
 });
 ```
+
+Called at the top of the file, the callback runs for every test in that file. Call `beforeBrowserRequest()` inside a test or `beforeEach()` to register it for that test only.
 
 <!--
 ## Official Documentation

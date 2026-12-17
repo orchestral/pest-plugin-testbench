@@ -10,6 +10,8 @@ use Pest\Browser\ServerManager;
 use Pest\Browser\Support\Screenshot;
 use Pest\Browser\Support\Trace;
 use Pest\Plugins\Parallel;
+use Pest\Support\Closure as PestClosure;
+use Pest\TestSuite;
 
 /**
  * Run Pest browser tests against the Testbench application.
@@ -29,6 +31,10 @@ trait WithBrowser
         BeforeBrowserRequest::flushCallbacks();
 
         $this->app->make(HttpKernel::class)->prependMiddleware(BeforeBrowserRequest::class);
+
+        if (($callback = Hook::unpack('@beforeBrowserRequest', TestSuite::getInstance()->getFilename())) instanceof Closure) {
+            $this->beforeBrowserRequest(PestClosure::bind($callback, $this));
+        }
 
         $this->markAsBrowserTest();
     }

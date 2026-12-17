@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 
+use function Orchestra\Testbench\Pest\beforeBrowserRequest;
 use function Orchestra\Testbench\Pest\defineWebRoutes;
 
 defineWebRoutes(function ($router) {
@@ -20,7 +21,7 @@ it('runs browser tests that do not call visit() directly', function () {
 it('runs callbacks before each browser request', function () {
     $GLOBALS['browser-requests'] = [];
 
-    $this->beforeBrowserRequest(function (Request $request) {
+    beforeBrowserRequest(function (Request $request) {
         $GLOBALS['browser-requests'][] = $request->path();
     });
 
@@ -28,6 +29,18 @@ it('runs callbacks before each browser request', function () {
     $this->visit('/goodbye')->assertSee('Goodbye World');
 
     expect($GLOBALS['browser-requests'])->toBe(['hello', 'goodbye']);
+});
+
+it('runs callbacks registered with the test case method', function () {
+    $GLOBALS['browser-requests'] = [];
+
+    $this->beforeBrowserRequest(function (Request $request) {
+        $GLOBALS['browser-requests'][] = $request->path();
+    });
+
+    $this->visit('/hello')->assertSee('Hello World');
+
+    expect($GLOBALS['browser-requests'])->toBe(['hello']);
 });
 
 it('does not run callbacks registered by a previous test', function () {
