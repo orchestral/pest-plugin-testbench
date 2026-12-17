@@ -25,9 +25,13 @@
     "require-dev": {
         "laravel/pint": "^1.24",
         "orchestra/testbench-dusk": "^11.0.0",
+        "pestphp/pest-plugin-browser": "^5.0",
         "phpstan/phpstan": "^2.1.12",
         "rector/rector": "^2.0.11",
         "symfony/var-dumper": "^7.0|^8.0"
+    },
+    "suggest": {
+        "pestphp/pest-plugin-browser": "Required to use the `Orchestra\\Testbench\\Pest\\WithBrowser` trait (^5.0)."
     },
     "extra": {
         "pest": {

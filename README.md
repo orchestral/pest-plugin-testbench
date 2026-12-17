@@ -117,6 +117,47 @@ defineDatabaseSeeders(function () {
 });
 ```
 
+### Browser testing
+
+[Pest's browser plugin](https://pestphp.com/docs/browser-testing) serves the Testbench application in-process. Use the `WithBrowser` trait on the test case for your browser tests:
+
+```bash
+composer require --dev pestphp/pest-plugin-browser
+npm install --save-dev playwright
+npx playwright install chromium
+```
+
+```php
+// tests/BrowserTestCase.php
+
+namespace Tests;
+
+use Orchestra\Testbench\Concerns\WithWorkbench;
+use Orchestra\Testbench\Pest\WithBrowser;
+
+abstract class BrowserTestCase extends \Orchestra\Testbench\TestCase
+{
+    use WithBrowser;
+    use WithWorkbench;
+}
+```
+
+`WithBrowser` marks every test using the test case as a browser test, so tests using page objects or other helpers that call `visit()` for them still start Playwright. Pest only detects tests under `tests/Browser` or calling `visit()` directly.
+
+Every request from the browser is handled by the test's application instance. Use `beforeBrowserRequest()` to reset state that would otherwise leak between requests, as you would for Laravel Octane:
+
+```php
+beforeEach(function () {
+    $this->beforeBrowserRequest(function ($request) {
+        \Acme\Package::flushState();
+    });
+});
+
+it('can visit the dashboard', function () {
+    visit('/dashboard')->assertSee('Dashboard');
+});
+```
+
 <!--
 ## Official Documentation
 
