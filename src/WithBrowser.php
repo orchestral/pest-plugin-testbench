@@ -7,6 +7,8 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Orchestra\Testbench\Pest\Http\Middleware\BeforeBrowserRequest;
 use Pest\Browser\Plugin as BrowserPlugin;
 use Pest\Browser\ServerManager;
+use Pest\Browser\Support\Screenshot;
+use Pest\Browser\Support\Trace;
 use Pest\Plugins\Parallel;
 
 /**
@@ -68,6 +70,11 @@ trait WithBrowser
             BrowserPlugin::$booted = true;
 
             ServerManager::instance()->playwright()->start();
+            Screenshot::cleanup();
+
+            if (class_exists(Trace::class)) {
+                Trace::cleanup();
+            }
         }
 
         $this->__markAsBrowserTest();
