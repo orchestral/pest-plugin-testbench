@@ -63,8 +63,7 @@ Call these functions at the top of a test file, outside `it()` and `test()`. Eac
 | `beforeApplicationDestroyed(fn () => ...)` | `beforeApplicationDestroyed()` |
 | `setUp(fn ($parent) => ...)` | `setUp()` |
 | `tearDown(fn ($parent) => ...)` | `tearDown()` |
-| `usesTestingFeature(...$attributes)` | Testbench attributes such as `#[WithConfig]` and `#[WithMigration]` on the class |
-| `it(...)->usesTestingFeature(...$attributes)` | Testbench attributes on a test method |
+| `usesTestingFeature(...$attributes)` | Testbench attributes such as `#[WithConfig]` and `#[WithMigration]` |
 | `resetRefreshDatabaseState()` | `#[ResetRefreshDatabaseState]` |
 
 ### Defining the environment
@@ -135,19 +134,6 @@ usesTestingFeature(
     new WithMigration('laravel', 'queue'),
 );
 ```
-
-To apply attributes to a single test, as you would add them to a PHPUnit test method, chain `->usesTestingFeature()` onto `it()` or `test()`:
-
-```php
-it('sends notifications', function () {
-    // ...
-})->usesTestingFeature(
-    new WithConfig('acme.notifications', true),
-    new WithMigration('notifications'),
-);
-```
-
-Chaining onto `describe()` or `beforeEach()` isn't supported, because Pest runs those calls after the application is created.
 
 `RefreshDatabase` and `LazilyRefreshDatabase` only migrate once per process. When a file needs a fresh migration, call `resetRefreshDatabaseState()` at the top of the file, or chain `->resetRefreshDatabaseState()` onto a single test to reset the state after it runs.
 
