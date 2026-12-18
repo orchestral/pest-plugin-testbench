@@ -114,7 +114,7 @@ function beforeApplicationDestroyed(Closure $callback): void
 }
 
 /**
- * Define a callback to run before each request the browser makes, when the test case uses `WithBrowser`.
+ * Define a callback to run before each request the browser makes, when the test uses `WithBrowser` or `usesBrowser()`.
  *
  * @param  \Closure(\Illuminate\Foundation\Application, \Illuminate\Contracts\Config\Repository):void  $callback
  */
