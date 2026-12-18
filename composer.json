@@ -82,8 +82,7 @@
         "test": [
             "Composer\\Config::disableProcessTimeout",
             "@test:unit",
-            "@playwright",
-            "@dusk"
+            "@playwright"
         ],
         "ci": [
             "@lint",
