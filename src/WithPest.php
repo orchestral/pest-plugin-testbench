@@ -153,6 +153,22 @@ trait WithPest
     protected function setUpWithPest(): void
     {
         $this->setUpBeforeBrowserRequestForDuskUsingPest();
+
+        if (method_exists($this, 'setUpBrowserTestingForPlaywrightUsingPest')) {
+            $this->setUpBrowserTestingForPlaywrightUsingPest();
+        }
+    }
+
+    /**
+     * Tear down the test case using Pest.
+     *
+     * @internal
+     */
+    protected function tearDownWithPest(): void
+    {
+        if (method_exists($this, 'tearDownBrowserTestingForPlaywrightUsingPest')) {
+            $this->tearDownBrowserTestingForPlaywrightUsingPest();
+        }
     }
 
     /**

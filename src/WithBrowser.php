@@ -22,11 +22,11 @@ use Pest\TestSuite;
 trait WithBrowser
 {
     /**
-     * Set up the test case for Pest browser testing.
+     * Set up the test case for Pest browser testing, called from `WithPest`.
      *
      * @internal
      */
-    protected function setUpWithBrowser(): void
+    protected function setUpBrowserTestingForPlaywrightUsingPest(): void
     {
         BeforeBrowserRequest::flushCallbacks();
 
@@ -40,11 +40,11 @@ trait WithBrowser
     }
 
     /**
-     * Tear down the test case after Pest browser testing.
+     * Tear down the test case after Pest browser testing, called from `WithPest`.
      *
      * @internal
      */
-    protected function tearDownWithBrowser(): void
+    protected function tearDownBrowserTestingForPlaywrightUsingPest(): void
     {
         BeforeBrowserRequest::flushCallbacks();
     }
