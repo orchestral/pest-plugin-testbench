@@ -144,7 +144,7 @@ function usesBrowser(): void
         return;
     }
 
-    BrowserTesting::setUpForTest($testCase);
+    BrowserTesting::bindTo($testCase);
 }
 
 /**

@@ -55,7 +55,7 @@ final class BrowserTesting
      *
      * @throws \RuntimeException
      */
-    public static function setUpForTest(object $testCase): void
+    public static function bindTo(object $testCase): void
     {
         self::skipUnlessBrowserPluginIsInstalled();
 

@@ -161,7 +161,7 @@ trait WithPest
         }
 
         if ($this->hasChainedUsesBrowserUsingPest()) {
-            BrowserTesting::setUpForTest($this);
+            BrowserTesting::bindTo($this);
         }
     }
 
@@ -207,7 +207,7 @@ trait WithPest
      */
     public function usesBrowser()
     {
-        BrowserTesting::setUpForTest($this);
+        BrowserTesting::bindTo($this);
 
         return $this;
     }
