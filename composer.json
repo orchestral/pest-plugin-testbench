@@ -70,6 +70,14 @@
             "@dusk:prepare",
             "@php vendor/bin/pest -c phpunit.dusk.xml --colors=always"
         ],
+        "playwright:prepare": [
+            "npm install --no-audit --no-fund",
+            "npx playwright install chromium"
+        ],
+        "playwright": [
+            "@playwright:prepare",
+            "@php vendor/bin/pest -c phpunit.playwright.xml --colors=always"
+        ],
         "ci": [
             "@lint",
             "@test"
