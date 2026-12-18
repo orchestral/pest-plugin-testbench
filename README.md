@@ -1,7 +1,7 @@
 Pest Plugin for Testbench
 ==============
 
-Pest Plugin for Testbench is a small packages to use PestPHP for Laravel Packages.
+Pest Plugin for Testbench lets you write [Pest](https://pestphp.com) tests for Laravel packages using [Testbench](https://github.com/orchestral/testbench). It brings Testbench's test case methods, such as `defineEnvironment()` and `defineRoutes()`, to Pest as functions you call from your test files.
 
 [![Tests](https://github.com/orchestral/pest-plugin-testbench/actions/workflows/tests.yaml/badge.svg)](https://github.com/orchestral/pest-plugin-testbench/actions/workflows/tests.yaml)
 [![Latest Stable Version](https://poser.pugx.org/orchestra/pest-plugin-testbench/v/stable)](https://packagist.org/packages/orchestra/pest-plugin-testbench)
@@ -11,10 +11,29 @@ Pest Plugin for Testbench is a small packages to use PestPHP for Laravel Package
 
 ## Installation
 
-Install the package with Composer:
-
 ```bash
 composer require --dev orchestra/pest-plugin-testbench
+```
+
+Then bind your tests to a test case extending `Orchestra\Testbench\TestCase`:
+
+```php
+// tests/TestCase.php
+
+namespace Tests;
+
+use Orchestra\Testbench\Concerns\WithWorkbench;
+
+abstract class TestCase extends \Orchestra\Testbench\TestCase
+{
+    use WithWorkbench;
+}
+```
+
+```php
+// tests/Pest.php
+
+uses(Tests\TestCase::class)->in('Feature', 'Unit');
 ```
 
 ### Pest Compatibility
@@ -28,26 +47,26 @@ composer require --dev orchestra/pest-plugin-testbench
 
 ## Usage
 
-Create a Testbench test case and bind it to your Pest test files:
+In a PHPUnit test case you configure Testbench by overriding methods such as `defineEnvironment()` or `defineRoutes()`. Pest test files have no class to override them in, so the plugin provides a function for each, in the `Orchestra\Testbench\Pest` namespace.
 
-```php
-// tests/TestCase.php
+Call these functions at the top of a test file, outside `it()` and `test()`. Each one applies to every test in that file and doesn't leak into other files. The callbacks are bound to the test case, so they can use `$this`.
 
-namespace Tests;
+| Function | Equivalent test case method |
+| --- | --- |
+| `defineEnvironment(fn ($app) => ...)` | `defineEnvironment($app)` |
+| `defineRoutes(fn ($router) => ...)` | `defineRoutes($router)` |
+| `defineWebRoutes(fn ($router) => ...)` | `defineWebRoutes($router)` |
+| `defineDatabaseMigrations(fn () => ...)` | `defineDatabaseMigrations()` |
+| `destroyDatabaseMigrations(fn () => ...)` | `destroyDatabaseMigrations()` |
+| `defineDatabaseSeeders(fn () => ...)` | `defineDatabaseSeeders()` |
+| `afterApplicationCreated(fn () => ...)` | `afterApplicationCreated()` |
+| `beforeApplicationDestroyed(fn () => ...)` | `beforeApplicationDestroyed()` |
+| `setUp(fn ($parent) => ...)` | `setUp()` |
+| `tearDown(fn ($parent) => ...)` | `tearDown()` |
+| `usesTestingFeature(...$attributes)` | Testbench attributes such as `#[WithConfig]` and `#[WithMigration]` |
+| `resetRefreshDatabaseState()` | `#[ResetRefreshDatabaseState]` |
 
-class TestCase extends \Orchestra\Testbench\TestCase
-{
-    //
-}
-```
-
-```php
-// tests/Pest.php
-
-uses(Tests\TestCase::class)->in('Feature');
-```
-
-### `defineEnvironment()`
+### Defining the environment
 
 ```php
 use Illuminate\Foundation\Application;
@@ -55,69 +74,92 @@ use Illuminate\Foundation\Application;
 use function Orchestra\Testbench\Pest\defineEnvironment;
 
 defineEnvironment(function (Application $app) {
-    $app['config']->set('example.enabled', true);
+    $app['config']->set('acme.enabled', true);
+});
+
+it('is enabled', function () {
+    expect(config('acme.enabled'))->toBeTrue();
 });
 ```
 
-### `defineRoutes()`
+### Defining routes
+
+`defineRoutes()` registers routes without middleware. `defineWebRoutes()` registers them in the `web` middleware group:
 
 ```php
+use Illuminate\Routing\Router;
+
 use function Orchestra\Testbench\Pest\defineRoutes;
 
-defineRoutes(function ($router) {
-    $router->get('/hello', fn () => 'Hello World');
+defineRoutes(function (Router $router) {
+    $router->get('hello', fn () => 'hello world');
+});
+
+it('can say hello', function () {
+    $this->get('hello')->assertOk()->assertSee('hello world');
 });
 ```
 
-### Example test
+### Database migrations and seeders
 
 ```php
-it('can define the package environment and routes', function () {
-    expect(config('example.enabled'))->toBeTrue();
+use function Orchestra\Testbench\Pest\defineDatabaseMigrations;
+use function Orchestra\Testbench\Pest\defineDatabaseSeeders;
 
-    $this->get('/hello')
-        ->assertOk()
-        ->assertSee('Hello World');
+defineDatabaseMigrations(function () {
+    $this->loadLaravelMigrations();
+    $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+});
+
+defineDatabaseSeeders(function () {
+    $this->seed(\Acme\Database\Seeders\DatabaseSeeder::class);
 });
 ```
 
-### `setUp()`
+### Testing features
 
-Call the provided `$parent` closure to preserve Testbench's default per-test setup:
+`usesTestingFeature()` applies Testbench's attributes to every test in the file, as you would add them to a PHPUnit test class:
+
+```php
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Orchestra\Testbench\Attributes\WithConfig;
+use Orchestra\Testbench\Attributes\WithMigration;
+
+use function Orchestra\Testbench\Pest\usesTestingFeature;
+
+uses(LazilyRefreshDatabase::class);
+
+usesTestingFeature(
+    new WithConfig('acme.enabled', true),
+    new WithMigration('laravel', 'queue'),
+);
+```
+
+`RefreshDatabase` and `LazilyRefreshDatabase` only migrate once per process. When a file needs a fresh migration, call `resetRefreshDatabaseState()` at the top of the file, or chain `->resetRefreshDatabaseState()` onto a single test to reset the state after it runs.
+
+### `setUp()` and `tearDown()`
+
+`setUp()` and `tearDown()` wrap Testbench's own set up and tear down. The callback receives `$parent`, which you must call:
 
 ```php
 use function Orchestra\Testbench\Pest\setUp;
 
 setUp(function ($parent) {
+    // Before the application is created...
+
     $parent();
 
-    $this->app['config']->set('example.enabled', true);
+    // After the application is created...
 });
 ```
 
-### `defineDatabaseMigrations()`
+For most tests, `afterApplicationCreated()` and `beforeApplicationDestroyed()`, or Pest's `beforeEach()` and `afterEach()`, are simpler.
 
-```php
-use function Orchestra\Testbench\Pest\defineDatabaseMigrations;
+### Parallel testing
 
-defineDatabaseMigrations(function () {
-    $this->artisan('migrate', [
-        '--path' => \Orchestra\Testbench\package_path('database/migrations'),
-    ]);
-});
-```
+Running `pest --parallel` sets up Laravel's parallel testing environment, so `ParallelTesting` callbacks and per-process databases work as they do in a Laravel application. The `--recreate-databases` and `--drop-databases` options are supported.
 
-### `defineDatabaseSeeders()`
-
-```php
-use function Orchestra\Testbench\Pest\defineDatabaseSeeders;
-
-defineDatabaseSeeders(function () {
-    $this->seed(\Database\Seeders\ExampleSeeder::class);
-});
-```
-
-### Browser testing
+## Browser testing
 
 [Pest's browser plugin](https://pestphp.com/docs/browser-testing) serves the Testbench application in-process: every request from the browser is handled by the test's application instance. Install the plugin and Playwright:
 
@@ -133,7 +175,7 @@ When `pestphp/pest-plugin-browser` isn't installed, tests that use browser testi
 
 Either way, every test that uses browser testing is marked as a browser test. Tests that use page objects or other helpers that call `visit()` for them still start Playwright. On its own, Pest only detects tests under `tests/Browser` and tests that call `visit()` directly.
 
-#### `WithBrowser`
+### `WithBrowser`
 
 Add the `WithBrowser` trait to the test case for your browser tests. Every test using that test case uses browser testing:
 
@@ -160,7 +202,7 @@ uses(Tests\BrowserTestCase::class)->in('Browser');
 
 You don't need to call anything from the test case's `setUp()` or `tearDown()`: the plugin sets up and tears down browser testing for every test case using `WithBrowser`.
 
-#### `usesBrowser()`
+### `usesBrowser()`
 
 To use browser testing without a separate test case, call `usesBrowser()`. Called at the top of a test file, it uses browser testing for every test in the file:
 
@@ -188,7 +230,7 @@ it('can visit the settings page', function () {
 
 `usesBrowser()` throws a `RuntimeException` when it is called inside a test whose test case doesn't extend `Orchestra\Testbench\TestCase`. It does nothing inside a test whose test case already uses `WithBrowser`.
 
-#### `beforeBrowserRequest()`
+### `beforeBrowserRequest()`
 
 The browser's requests share the test's application instance, so state can leak from one request to the next. Use `beforeBrowserRequest()` to reset that state before each request, as you would for Laravel Octane. The callback receives the application and its config repository:
 
@@ -207,12 +249,6 @@ it('can visit the dashboard', function () {
 Like `defineWebRoutes()`, call `beforeBrowserRequest()` at the top of the test file. The callback runs for every test in that file, whether the test uses browser testing through `WithBrowser` or `usesBrowser()`. It is bound to the test case, so it can use `$this`.
 
 `beforeBrowserRequest()` also works with [Testbench Dusk](https://github.com/orchestral/testbench-dusk) (v11.7.0 or later) when it serves the application itself. The Dusk server runs in its own process, so the callback is passed to `beforeServingApplication()`, which serializes it and runs it for each request the server handles. In this case the callback can't use `$this` or variables from the test, and a `beforeServingApplication()` call in the test replaces it.
-
-<!--
-## Official Documentation
-
-Documentation for Workbench can be found on the [packages.tools/workbench](https://packages.tools/workbench).
--->
 
 ## Running the tests
 
@@ -234,7 +270,7 @@ composer dusk
 
 ## Contributing
 
-Thank you for considering contributing to Workbench! You can read the contribution guide [here](CONTRIBUTING.md).
+Thank you for considering contributing to Pest Plugin for Testbench! You can read the contribution guide [here](CONTRIBUTING.md).
 
 ## Code of Conduct
 
@@ -242,5 +278,5 @@ In order to ensure that the community is welcoming to all, please review and abi
 
 ## License
 
-Workbench is open-sourced software licensed under the [MIT license](LICENSE).
+Pest Plugin for Testbench is open-sourced software licensed under the [MIT license](LICENSE).
 
