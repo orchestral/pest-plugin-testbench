@@ -154,7 +154,7 @@ trait WithPest
     {
         $this->setUpBeforeBrowserRequestForDuskUsingPest();
 
-        if (method_exists($this, 'setUpBrowserTestingForPlaywrightUsingPest')) {
+        if (static::usesTestingConcern(WithBrowser::class)) {
             $this->setUpBrowserTestingForPlaywrightUsingPest();
         }
     }
@@ -166,7 +166,7 @@ trait WithPest
      */
     protected function tearDownWithPest(): void
     {
-        if (method_exists($this, 'tearDownBrowserTestingForPlaywrightUsingPest')) {
+        if (static::usesTestingConcern(WithBrowser::class)) {
             $this->tearDownBrowserTestingForPlaywrightUsingPest();
         }
     }
