@@ -5,8 +5,8 @@ namespace Orchestra\Testbench\Pest;
 use Closure;
 use Illuminate\Support\Arr;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
-use Pest\Plugin;
 use Orchestra\Testbench\Contracts\TestCase;
+use Pest\Plugin;
 use Pest\Support\Backtrace;
 use Pest\TestSuite;
 use RuntimeException;
@@ -155,7 +155,7 @@ function usesBrowser(): void
 
     BrowserTesting::setUp($testCase);
 
-    (fn () => $this->beforeApplicationDestroyed(static fn () => BrowserTesting::tearDown()))->call($testCase);
+    (fn () => $this->beforeApplicationDestroyed(static fn () => BrowserTesting::tearDown()))->call($testCase); // @phpstan-ignore method.notFound
 }
 
 /**

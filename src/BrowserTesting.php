@@ -43,7 +43,7 @@ final class BrowserTesting
 
         BeforeBrowserRequest::flushCallbacks();
 
-        $app = (fn () => $this->app)->call($testCase);
+        $app = (fn () => $this->app)->call($testCase); // @phpstan-ignore property.notFound
 
         $app->make(HttpKernel::class)->prependMiddleware(BeforeBrowserRequest::class);
 
