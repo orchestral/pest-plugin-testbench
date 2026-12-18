@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Support\Arr;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Orchestra\Testbench\TestCase;
+use Pest\PendingCalls\UsesCall;
 use Pest\Plugin;
 use Pest\Support\Backtrace;
 use Pest\TestSuite;
@@ -139,7 +140,8 @@ function usesBrowser(): void
     // Outside a running test: add `WithBrowser` to the class Pest generates for the test file. Each test is
     // skipped when it sets up, if Pest's browser plugin isn't installed.
     if (\is_null($testCase)) {
-        uses(WithBrowser::class);
+        // Not `uses()`: on older Pest versions, it binds the traits to the file calling it, which is this one.
+        new UsesCall(Backtrace::testFile(), [WithBrowser::class]);
 
         return;
     }
