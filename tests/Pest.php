@@ -20,3 +20,4 @@ uses(DuskTestCase::class)->in('Dusk');
 uses(ServingDuskTestCase::class)->in('DuskServing');
 uses(TestCase::class)->in('Unit', 'Feature');
 uses(PlaywrightTestCase::class)->in('Playwright');
+uses(TestCase::class)->in('PlaywrightUsesBrowser');

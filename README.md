@@ -144,6 +144,26 @@ abstract class BrowserTestCase extends \Orchestra\Testbench\TestCase
 
 `WithBrowser` marks every test using the test case as a browser test, so tests using page objects or other helpers that call `visit()` for them still start Playwright. Pest only detects tests under `tests/Browser` or calling `visit()` directly.
 
+Alternatively, call `usesBrowser()` instead of adding `WithBrowser` to the test case. At the top of a test file it uses browser testing for every test in the file; inside `it()`, `test()` or `beforeEach()` it uses it for that test only:
+
+```php
+use function Orchestra\Testbench\Pest\usesBrowser;
+
+usesBrowser();
+
+it('can visit the dashboard', function () {
+    visit('/dashboard')->assertSee('Dashboard');
+});
+
+// or, for a single test:
+
+it('can visit the settings page', function () {
+    usesBrowser();
+
+    visit('/settings')->assertSee('Settings');
+});
+```
+
 Every request from the browser is handled by the test's application instance. Use `beforeBrowserRequest()` to reset state that would otherwise leak between requests, as you would for Laravel Octane:
 
 ```php

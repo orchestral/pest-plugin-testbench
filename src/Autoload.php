@@ -6,7 +6,10 @@ use Closure;
 use Illuminate\Support\Arr;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Pest\Plugin;
+use Orchestra\Testbench\Contracts\TestCase;
 use Pest\Support\Backtrace;
+use Pest\TestSuite;
+use RuntimeException;
 
 Plugin::uses(WithPest::class);
 
@@ -118,6 +121,50 @@ function beforeApplicationDestroyed(Closure $callback): void
 function beforeBrowserRequest(Closure $callback): void
 {
     Hook::attach('@beforeBrowserRequest', Backtrace::testFile(), $callback);
+}
+
+/**
+ * Use Pest browser testing (Playwright) without adding `WithBrowser` to the test case.
+ *
+ * Call it at the top of a test file to use browser testing for every test in the file, or inside `it()`,
+ * `test()` or `beforeEach()` to use it for that test only.
+ *
+ * @throws \RuntimeException
+ */
+function usesBrowser(): void
+{
+    BrowserTesting::ensureBrowserPluginIsInstalled();
+
+    $testCase = TestSuite::getInstance()->test;
+
+    // Outside a running test: add `WithBrowser` to the class Pest generates for the test file.
+    if (\is_null($testCase)) {
+        /** @var array<string, true> $files */
+        static $files = [];
+
+        $filename = Backtrace::testFile();
+
+        if (! isset($files[$filename])) {
+            $files[$filename] = true;
+
+            uses(WithBrowser::class);
+        }
+
+        return;
+    }
+
+    if (! $testCase instanceof TestCase) {
+        throw new RuntimeException('Browser testing requires a Testbench test case.');
+    }
+
+    // Inside a running test: set up the test case directly, unless `WithBrowser` or an earlier call already has.
+    if (\in_array(WithBrowser::class, class_uses_recursive($testCase), true) || BrowserTesting::isSetUp($testCase)) {
+        return;
+    }
+
+    BrowserTesting::setUp($testCase);
+
+    (fn () => $this->beforeApplicationDestroyed(static fn () => BrowserTesting::tearDown()))->call($testCase);
 }
 
 /**

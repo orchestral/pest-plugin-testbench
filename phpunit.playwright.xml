@@ -24,6 +24,7 @@
     <testsuites>
         <testsuite name="playwright">
             <directory suffix=".php">./tests/Playwright</directory>
+            <directory suffix=".php">./tests/PlaywrightUsesBrowser</directory>
         </testsuite>
     </testsuites>
     <source>
