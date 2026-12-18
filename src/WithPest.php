@@ -3,6 +3,7 @@
 namespace Orchestra\Testbench\Pest;
 
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
+use Orchestra\Testbench\Dusk\Concerns\CanServeSite;
 use Pest\Support\Closure;
 use Pest\TestSuite;
 
@@ -179,7 +180,7 @@ trait WithPest
      */
     protected function setUpBeforeBrowserRequestForDuskUsingPest(): void
     {
-        if (! method_exists($this, 'beforeServingApplication')) {
+        if (! static::usesTestingConcern(CanServeSite::class)) {
             return;
         }
 
