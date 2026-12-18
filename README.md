@@ -225,10 +225,10 @@ composer dusk:serve
 Then run the Dusk tests in another terminal:
 
 ```bash
-DUSK_SERVE_PORT=8000 composer dusk
+composer dusk
 ```
 
-`composer dusk` installs the ChromeDriver version matching your Chrome, and Testbench Dusk starts ChromeDriver for the tests. Set `DUSK_SERVE_PORT=8000` because `composer dusk:serve` serves on port 8000, and the Dusk tests look for port 8001 by default.
+`composer dusk` installs the ChromeDriver version matching your Chrome, and Testbench Dusk starts ChromeDriver for the tests.
 
 ## Contributing
 
