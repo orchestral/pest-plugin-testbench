@@ -5,3 +5,9 @@ parameters:
 			identifier: trait.unused
 			count: 1
 			path: src/WithPest.php
+
+		-
+			message: '#^Trait Orchestra\\Testbench\\Pest\\WithBrowser is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: src/WithBrowser.php
