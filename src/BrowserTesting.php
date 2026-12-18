@@ -4,8 +4,9 @@ namespace Orchestra\Testbench\Pest;
 
 use Closure;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
-use Orchestra\Testbench\Contracts\TestCase;
+use Illuminate\Foundation\Http\Kernel as FoundationHttpKernel;
 use Orchestra\Testbench\Pest\Http\Middleware\BeforeBrowserRequest;
+use Orchestra\Testbench\TestCase;
 use Pest\Browser\Plugin as BrowserPlugin;
 use Pest\Browser\ServerManager;
 use Pest\Browser\Support\Screenshot;
@@ -43,9 +44,19 @@ final class BrowserTesting
 
         BeforeBrowserRequest::flushCallbacks();
 
-        $app = (fn () => $this->app)->call($testCase); // @phpstan-ignore property.notFound
+        $app = (fn () => $this->app)->call($testCase);
 
-        $app->make(HttpKernel::class)->prependMiddleware(BeforeBrowserRequest::class);
+        if (\is_null($app)) {
+            throw new RuntimeException('Browser testing requires the test case to have created its application.');
+        }
+
+        $kernel = $app->make(HttpKernel::class);
+
+        if (! $kernel instanceof FoundationHttpKernel) {
+            throw new RuntimeException('Browser testing requires an HTTP kernel extending `Illuminate\\Foundation\\Http\\Kernel`.');
+        }
+
+        $kernel->prependMiddleware(BeforeBrowserRequest::class);
 
         if (($callback = Hook::unpack('@beforeBrowserRequest', TestSuite::getInstance()->getFilename())) instanceof Closure) {
             BeforeBrowserRequest::$callbacks[] = PestClosure::bind($callback, $testCase, $testCase::class);
