@@ -38,11 +38,11 @@ final class BrowserTesting
     /**
      * Set up browser testing for the test case.
      */
-    public static function setUp(TestCase $testCase): void
+    public static function setUpTheTestEnvironment(TestCase $testCase): void
     {
         self::ensureBrowserPluginIsInstalled();
 
-        BeforeBrowserRequest::flushCallbacks();
+        BeforeBrowserRequest::flushState();
 
         $app = (fn () => $this->app)->call($testCase);
 
@@ -68,9 +68,9 @@ final class BrowserTesting
     /**
      * Tear down browser testing for the test case.
      */
-    public static function tearDown(): void
+    public static function tearDownTheTestEnvironment(): void
     {
-        BeforeBrowserRequest::flushCallbacks();
+        BeforeBrowserRequest::flushState();
     }
 
     /**

@@ -153,9 +153,9 @@ function usesBrowser(): void
         return;
     }
 
-    BrowserTesting::setUp($testCase);
+    BrowserTesting::setUpTheTestEnvironment($testCase);
 
-    $testCase->beforeApplicationDestroyed(static fn () => BrowserTesting::tearDown());
+    $testCase->beforeApplicationDestroyed(static fn () => BrowserTesting::tearDownTheTestEnvironment());
 }
 
 /**

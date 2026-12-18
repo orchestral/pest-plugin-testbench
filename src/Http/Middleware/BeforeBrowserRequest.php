@@ -21,7 +21,7 @@ final class BeforeBrowserRequest
     /**
      * Flush the registered callbacks.
      */
-    public static function flushCallbacks(): void
+    public static function flushState(): void
     {
         self::$callbacks = [];
     }

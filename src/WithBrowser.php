@@ -22,7 +22,7 @@ trait WithBrowser
      */
     protected function setUpBrowserTestingForPlaywrightUsingPest(): void
     {
-        BrowserTesting::setUp($this);
+        BrowserTesting::setUpTheTestEnvironment($this);
     }
 
     /**
@@ -32,7 +32,7 @@ trait WithBrowser
      */
     protected function tearDownBrowserTestingForPlaywrightUsingPest(): void
     {
-        BrowserTesting::tearDown();
+        BrowserTesting::tearDownTheTestEnvironment();
     }
 
     /**
