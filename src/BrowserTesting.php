@@ -35,16 +35,6 @@ final class BrowserTesting
     }
 
     /**
-     * Determine if browser testing has been set up for the test case's application.
-     */
-    public static function isSetUp(TestCase $testCase): bool
-    {
-        $app = (fn () => $this->app)->call($testCase);
-
-        return $app?->make(HttpKernel::class)->hasMiddleware(BeforeBrowserRequest::class) === true;
-    }
-
-    /**
      * Set up browser testing for the test case.
      */
     public static function setUp(TestCase $testCase): void

@@ -26,7 +26,6 @@ it('does not add WithBrowser to the test file', function () {
 
 it('sets up browser testing inside the test', function () {
     usesBrowser();
-    usesBrowser();
 
     $this->visit('/hello')->assertSee('Hello World');
 

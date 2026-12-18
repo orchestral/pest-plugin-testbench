@@ -10,7 +10,6 @@ use function Orchestra\Testbench\Pest\usesBrowser;
 
 // The test case for this folder doesn't use `WithBrowser`: `usesBrowser()` adds it for this file only.
 usesBrowser();
-usesBrowser();
 
 defineWebRoutes(function ($router) {
     $router->get('/hello', fn () => '<h1>Hello World</h1>');

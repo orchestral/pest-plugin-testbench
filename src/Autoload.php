@@ -139,16 +139,7 @@ function usesBrowser(): void
 
     // Outside a running test: add `WithBrowser` to the class Pest generates for the test file.
     if (\is_null($testCase)) {
-        /** @var array<string, true> $files */
-        static $files = [];
-
-        $filename = Backtrace::testFile();
-
-        if (! isset($files[$filename])) {
-            $files[$filename] = true;
-
-            uses(WithBrowser::class);
-        }
+        uses(WithBrowser::class);
 
         return;
     }
@@ -157,8 +148,8 @@ function usesBrowser(): void
         throw new RuntimeException('Browser testing requires a Testbench test case.');
     }
 
-    // Inside a running test: set up the test case directly, unless `WithBrowser` or an earlier call already has.
-    if (\in_array(WithBrowser::class, class_uses_recursive($testCase), true) || BrowserTesting::isSetUp($testCase)) {
+    // Inside a running test: set up the test case directly, unless `WithBrowser` already has.
+    if (\in_array(WithBrowser::class, class_uses_recursive($testCase), true)) {
         return;
     }
 
