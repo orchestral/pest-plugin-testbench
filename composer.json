@@ -60,7 +60,7 @@
             "@php vendor/bin/pint --ansi --parallel",
             "@php vendor/bin/phpstan analyse --verbose --ansi"
         ],
-        "test": "@php vendor/bin/pest --colors=always",
+        "test:unit": "@php vendor/bin/pest --colors=always",
         "dusk:prepare": "@php vendor/bin/dusk-updater detect --auto-update --ansi",
         "dusk:serve": [
             "@php vendor/bin/testbench-dusk package:create-sqlite-db --ansi",
@@ -68,7 +68,8 @@
         ],
         "dusk": [
             "@dusk:prepare",
-            "@php vendor/bin/pest -c phpunit.dusk.xml --colors=always"
+            "@php vendor/bin/testbench-dusk package:create-sqlite-db --ansi",
+            "php vendor/bin/testbench-dusk serve --no-reload > /dev/null 2>&1 & SERVER_PID=$!; trap 'kill $SERVER_PID' EXIT; for i in $(seq 50); do nc -z 127.0.0.1 8000 && break; sleep 0.2; done; DUSK_SERVE_PORT=8000 php vendor/bin/pest -c phpunit.dusk.xml --colors=always"
         ],
         "playwright:prepare": [
             "npm install --no-audit --no-fund",
@@ -77,6 +78,12 @@
         "playwright": [
             "@playwright:prepare",
             "@php vendor/bin/pest -c phpunit.playwright.xml --colors=always"
+        ],
+        "test": [
+            "Composer\\Config::disableProcessTimeout",
+            "@test:unit",
+            "@playwright",
+            "@dusk"
         ],
         "ci": [
             "@lint",
