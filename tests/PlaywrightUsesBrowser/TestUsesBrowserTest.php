@@ -24,7 +24,29 @@ it('does not add WithBrowser to the test file', function () {
     expect(class_uses_recursive($this))->not->toContain(WithBrowser::class);
 });
 
-it('sets up browser testing inside the test', function () {
+it('sets up browser testing when chained on the test', function () {
+    expect(class_uses_recursive($this))->not->toContain(WithBrowser::class);
+
+    $this->visit('/hello')->assertSee('Hello World');
+
+    expect($GLOBALS['uses-browser-test-requests'])->toBe([true]);
+})->usesBrowser();
+
+it('sets up browser testing when chained on the test with dataset', function (string $value) {
+    $this->visit('/hello')->assertSee('Hello World');
+
+    expect($GLOBALS['uses-browser-test-requests'])->toBe([true]);
+})->with(['a', 'b'])->usesBrowser();
+
+describe('chained on describe', function () {
+    it('sets up browser testing for each test in the group', function () {
+        $this->visit('/hello')->assertSee('Hello World');
+
+        expect($GLOBALS['uses-browser-test-requests'])->toBe([true]);
+    });
+})->usesBrowser();
+
+it('still sets up browser testing inside the test', function () {
     usesBrowser();
 
     $this->visit('/hello')->assertSee('Hello World');
