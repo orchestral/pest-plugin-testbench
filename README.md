@@ -9,11 +9,118 @@ Pest Plugin for Testbench is a small packages to use PestPHP for Laravel Package
 [![Latest Unstable Version](https://poser.pugx.org/orchestra/pest-plugin-testbench/v/unstable)](https://packagist.org/packages/orchestra/pest-plugin-testbench)
 [![License](https://poser.pugx.org/orchestra/pest-plugin-testbench/license)](https://packagist.org/packages/orchestra/pest-plugin-testbench)
 
+## Browser testing
+
+[Pest's browser plugin](https://pestphp.com/docs/browser-testing) serves the Testbench application in-process: every request from the browser is handled by the test's application instance. Install the plugin and Playwright:
+
+```bash
+composer require --dev pestphp/pest-plugin-browser
+npm install --save-dev playwright
+npx playwright install chromium
+```
+
+Browser testing needs a test case extending `Orchestra\Testbench\TestCase`. Turn it on with the `WithBrowser` trait or the `usesBrowser()` function.
+
+Either way, every test that uses browser testing is marked as a browser test. Tests that use page objects or other helpers that call `visit()` for them still start Playwright. On its own, Pest only detects tests under `tests/Browser` and tests that call `visit()` directly.
+
+### `WithBrowser`
+
+Add the `WithBrowser` trait to the test case for your browser tests. Every test using that test case uses browser testing:
+
+```php
+// tests/BrowserTestCase.php
+
+namespace Tests;
+
+use Orchestra\Testbench\Concerns\WithWorkbench;
+use Orchestra\Testbench\Pest\WithBrowser;
+
+abstract class BrowserTestCase extends \Orchestra\Testbench\TestCase
+{
+    use WithBrowser;
+    use WithWorkbench;
+}
+```
+
+```php
+// tests/Pest.php
+
+uses(Tests\BrowserTestCase::class)->in('Browser');
+```
+
+You don't need to call anything from the test case's `setUp()` or `tearDown()`: the plugin sets up and tears down browser testing for every test case using `WithBrowser`.
+
+### `usesBrowser()`
+
+To use browser testing without a separate test case, call `usesBrowser()`. Called at the top of a test file, it uses browser testing for every test in the file:
+
+```php
+use function Orchestra\Testbench\Pest\usesBrowser;
+
+usesBrowser();
+
+it('can visit the dashboard', function () {
+    visit('/dashboard')->assertSee('Dashboard');
+});
+```
+
+Called inside `it()`, `test()` or `beforeEach()`, it uses browser testing for that test only. Call it before the test visits any page:
+
+```php
+use function Orchestra\Testbench\Pest\usesBrowser;
+
+it('can visit the settings page', function () {
+    usesBrowser();
+
+    visit('/settings')->assertSee('Settings');
+});
+```
+
+`usesBrowser()` throws a `RuntimeException` when `pestphp/pest-plugin-browser` isn't installed, or when it is called inside a test whose test case doesn't extend `Orchestra\Testbench\TestCase`. It does nothing inside a test whose test case already uses `WithBrowser`.
+
+### `beforeBrowserRequest()`
+
+The browser's requests share the test's application instance, so state can leak from one request to the next. Use `beforeBrowserRequest()` to reset that state before each request, as you would for Laravel Octane. The callback receives the application and its config repository:
+
+```php
+use function Orchestra\Testbench\Pest\beforeBrowserRequest;
+
+beforeBrowserRequest(function ($app, $config) {
+    \Acme\Package::flushState();
+});
+
+it('can visit the dashboard', function () {
+    visit('/dashboard')->assertSee('Dashboard');
+});
+```
+
+Like `defineWebRoutes()`, call `beforeBrowserRequest()` at the top of the test file. The callback runs for every test in that file, whether the test uses browser testing through `WithBrowser` or `usesBrowser()`. It is bound to the test case, so it can use `$this`.
+
+`beforeBrowserRequest()` also works with [Testbench Dusk](https://github.com/orchestral/testbench-dusk) (v9.22.0, v10.13.0, v11.7.0 or later on each release line) when it serves the application itself. The Dusk server runs in its own process, so the callback is passed to `beforeServingApplication()`, which serializes it and runs it for each request the server handles. In this case the callback can't use `$this` or variables from the test, and a `beforeServingApplication()` call in the test replaces it.
+
 <!--
 ## Official Documentation
 
 Documentation for Workbench can be found on the [packages.tools/workbench](https://packages.tools/workbench).
 -->
+
+## Running the tests
+
+`composer test` runs the main test suite and the Playwright browser tests. It installs Playwright and Chromium with npm first, so it needs Node.js. To run only the main test suite, use `composer test:unit`.
+
+The Dusk tests aren't part of `composer test`. They need the application served separately, so start the server in one terminal:
+
+```bash
+composer dusk:serve
+```
+
+Then run the Dusk tests in another terminal:
+
+```bash
+composer dusk
+```
+
+`composer dusk` installs the ChromeDriver version matching your Chrome, and Testbench Dusk starts ChromeDriver for the tests.
 
 ## Contributing
 

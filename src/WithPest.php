@@ -3,6 +3,7 @@
 namespace Orchestra\Testbench\Pest;
 
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
+use Orchestra\Testbench\Dusk\Concerns\CanServeSite;
 use Pest\Support\Closure;
 use Pest\TestSuite;
 
@@ -143,6 +144,51 @@ trait WithPest
         }
 
         \call_user_func(Closure::bind($callback, $this), $router);
+    }
+
+    /**
+     * Set up the test case using Pest.
+     *
+     * @internal
+     */
+    protected function setUpWithPest(): void
+    {
+        $this->setUpBeforeBrowserRequestForDuskUsingPest();
+
+        if (static::usesTestingConcern(WithBrowser::class)) {
+            $this->setUpBrowserTestingForPlaywrightUsingPest();
+        }
+    }
+
+    /**
+     * Tear down the test case using Pest.
+     *
+     * @internal
+     */
+    protected function tearDownWithPest(): void
+    {
+        if (static::usesTestingConcern(WithBrowser::class)) {
+            $this->tearDownBrowserTestingForPlaywrightUsingPest();
+        }
+    }
+
+    /**
+     * Pass the file's `beforeBrowserRequest()` callback to the Testbench Dusk server.
+     *
+     * The Dusk server builds a fresh application in its own process for every request, so the callback is
+     * sent with `beforeServingApplication()`, which serializes it and runs it as each application is built.
+     */
+    protected function setUpBeforeBrowserRequestForDuskUsingPest(): void
+    {
+        if (! static::usesTestingConcern(CanServeSite::class)) {
+            return;
+        }
+
+        if (! ($callback = Hook::unpack('@beforeBrowserRequest', self::$__filename)) instanceof \Closure) {
+            return;
+        }
+
+        $this->beforeServingApplication($callback);
     }
 
     /**

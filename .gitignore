@@ -6,3 +6,4 @@
 /coverage/*
 /.phpunit.cache/*
 /.phpunit.result.cache
+/node_modules
