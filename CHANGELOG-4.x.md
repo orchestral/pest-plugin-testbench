@@ -2,6 +2,19 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/pest-plugin-testbench`.
 
+## 4.3.0
+
+Released: 2026-12-18
+
+### Added
+
+* Add WithBrowser trait and usesBrowser() for Pest browser tests.
+
+### Changes
+
+* Merge attributes from multiple `usesTestingFeature()` calls.
+* Skip browser tests when Pest's browser plugin isn't installed.
+
 ## 4.2.0
 
 Released: 2026-11-28
