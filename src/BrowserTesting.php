@@ -14,6 +14,7 @@ use Pest\Browser\Support\Trace;
 use Pest\Plugins\Parallel;
 use Pest\Support\Closure as PestClosure;
 use Pest\TestSuite;
+use PHPUnit\Framework\Assert;
 use RuntimeException;
 
 /**
@@ -24,14 +25,21 @@ use RuntimeException;
 final class BrowserTesting
 {
     /**
-     * Ensure Pest's browser plugin is installed.
+     * The class Pest's browser plugin is detected with.
      *
-     * @throws \RuntimeException
+     * @var class-string
      */
-    public static function ensureBrowserPluginIsInstalled(): void
+    public static string $browserPlugin = BrowserPlugin::class;
+
+    /**
+     * Skip the current test unless Pest's browser plugin is installed.
+     *
+     * @throws \PHPUnit\Framework\SkippedWithMessageException
+     */
+    public static function skipUnlessBrowserPluginIsInstalled(): void
     {
-        if (! class_exists(BrowserPlugin::class)) {
-            throw new RuntimeException('Browser testing requires `pestphp/pest-plugin-browser`.');
+        if (! class_exists(self::$browserPlugin)) {
+            Assert::markTestSkipped('Browser testing requires `pestphp/pest-plugin-browser`.');
         }
     }
 
@@ -40,7 +48,7 @@ final class BrowserTesting
      */
     public static function setUpTheTestEnvironment(TestCase $testCase): void
     {
-        self::ensureBrowserPluginIsInstalled();
+        self::skipUnlessBrowserPluginIsInstalled();
 
         BeforeBrowserRequest::flushState();
 
@@ -81,6 +89,8 @@ final class BrowserTesting
      */
     public static function markAsBrowserTest(TestCase $testCase): void
     {
+        self::skipUnlessBrowserPluginIsInstalled();
+
         if (Parallel::isWorker() === false && BrowserPlugin::$booted === false) {
             BrowserPlugin::$booted = true;
 

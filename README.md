@@ -21,6 +21,8 @@ npx playwright install chromium
 
 Browser testing needs a test case extending `Orchestra\Testbench\TestCase`. Turn it on with the `WithBrowser` trait or the `usesBrowser()` function.
 
+When `pestphp/pest-plugin-browser` isn't installed, tests that use browser testing are skipped instead of failing.
+
 Either way, every test that uses browser testing is marked as a browser test. Tests that use page objects or other helpers that call `visit()` for them still start Playwright. On its own, Pest only detects tests under `tests/Browser` and tests that call `visit()` directly.
 
 ### `WithBrowser`
@@ -76,7 +78,7 @@ it('can visit the settings page', function () {
 });
 ```
 
-`usesBrowser()` throws a `RuntimeException` when `pestphp/pest-plugin-browser` isn't installed, or when it is called inside a test whose test case doesn't extend `Orchestra\Testbench\TestCase`. It does nothing inside a test whose test case already uses `WithBrowser`.
+`usesBrowser()` throws a `RuntimeException` when it is called inside a test whose test case doesn't extend `Orchestra\Testbench\TestCase`. It does nothing inside a test whose test case already uses `WithBrowser`.
 
 ### `beforeBrowserRequest()`
 
