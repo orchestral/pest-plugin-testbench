@@ -36,6 +36,15 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
 uses(Tests\TestCase::class)->in('Feature', 'Unit');
 ```
 
+### Pest Compatibility
+
+| Pest | PHP | Testbench |
+| --- | --- | --- |
+| 5.x | 8.4+ | 11.x |
+| 4.x | 8.3+ | 9.x, 10.x, 11.x |
+| 3.x | 8.2+ | 9.x, 10.x |
+| 2.x | 8.1+ | 8.x, 9.x |
+
 ## Usage
 
 In a PHPUnit test case you configure Testbench by overriding methods such as `defineEnvironment()` or `defineRoutes()`. Pest test files have no class to override them in, so the plugin provides a function for each, in the `Orchestra\Testbench\Pest` namespace.
