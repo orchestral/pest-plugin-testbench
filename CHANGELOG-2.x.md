@@ -2,6 +2,14 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/pest-plugin-testbench`.
 
+## 2.3.1
+
+Released: 2026-12-18
+
+### Changes
+
+* Merge attributes from multiple `usesTestingFeature()` calls.
+
 ## 2.3.0
 
 Released: 2026-11-28

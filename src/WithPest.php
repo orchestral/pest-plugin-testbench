@@ -2,8 +2,10 @@
 
 namespace Orchestra\Testbench\Pest;
 
+use Attribute;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Pest\Support\Closure;
+use Pest\Support\Reflection;
 use Pest\TestSuite;
 
 trait WithPest
@@ -37,6 +39,8 @@ trait WithPest
      */
     protected function setUpTheEnvironmentUsingPest(): void
     {
+        $this->setUpTestingFeaturesForTestUsingPest();
+
         $setUp = Hook::unpack('@setUp', self::$__filename) ?? function ($parent): void {
             value($parent);
         };
@@ -53,6 +57,36 @@ trait WithPest
             value(Closure::bind($beforeApplicationDestroyed, $this));
             value(Closure::bind($setUp, $this), $parent);
         });
+    }
+
+    /**
+     * Register testing features chained on the test, e.g. `it(...)->usesTestingFeature(...)`.
+     *
+     * Pest runs chained calls inside the test body, after the application is created, which is too late for
+     * testing features. Register them as method testing features instead, and skip the chained call.
+     */
+    protected function setUpTestingFeaturesForTestUsingPest(): void
+    {
+        $testCase = TestSuite::getInstance()->tests->get(self::$__filename);
+
+        if (\is_null($testCase) || ! $testCase->hasMethod($this->name())) {
+            return;
+        }
+
+        /** @var array<int, \Pest\Support\HigherOrderMessage> $messages */
+        $messages = Reflection::getPropertyValue($testCase->getMethod($this->name())->chains, 'messages');
+
+        foreach ($messages as $message) {
+            if ($message->name !== 'usesTestingFeature') {
+                continue;
+            }
+
+            $message->when(fn (): bool => false);
+
+            foreach ($message->arguments ?? [] as $attribute) {
+                static::usesTestingFeature($attribute, Attribute::TARGET_METHOD);
+            }
+        }
     }
 
     /**
