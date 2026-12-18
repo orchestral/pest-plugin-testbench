@@ -5,6 +5,7 @@ namespace Orchestra\Testbench\Pest;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Orchestra\Testbench\Dusk\Concerns\CanServeSite;
 use Pest\Support\Closure;
+use Pest\Support\Reflection;
 use Pest\TestSuite;
 
 trait WithPest
@@ -158,6 +159,57 @@ trait WithPest
         if (static::usesTestingConcern(WithBrowser::class)) {
             $this->setUpBrowserTestingForPlaywrightUsingPest();
         }
+
+        if ($this->hasChainedUsesBrowserUsingPest()) {
+            BrowserTesting::setUpForTest($this);
+        }
+    }
+
+    /**
+     * Determine if `usesBrowser()` is chained on the test, e.g. `it(...)->usesBrowser()`.
+     *
+     * Pest runs chained calls inside the test body, after `beforeEach()`. Browser testing is set up here
+     * instead, while the test sets up, and the chained call is skipped.
+     */
+    protected function hasChainedUsesBrowserUsingPest(): bool
+    {
+        $testCase = TestSuite::getInstance()->tests->get(self::$__filename);
+
+        if (\is_null($testCase) || ! $testCase->hasMethod($this->name())) {
+            return false;
+        }
+
+        /** @var array<int, \Pest\Support\HigherOrderMessage> $messages */
+        $messages = Reflection::getPropertyValue($testCase->getMethod($this->name())->chains, 'messages');
+
+        $chained = false;
+
+        foreach ($messages as $message) {
+            if ($message->name === 'usesBrowser') {
+                $message->when(fn (): bool => false);
+
+                $chained = true;
+            }
+        }
+
+        return $chained;
+    }
+
+    /**
+     * Use Pest browser testing (Playwright) for the test.
+     *
+     * Chained on `it()` or `test()`, browser testing is set up while the test sets up. Chained on `describe()`,
+     * it is set up before each test in the group, when `beforeEach()` runs.
+     *
+     * @return $this
+     *
+     * @throws \RuntimeException
+     */
+    public function usesBrowser()
+    {
+        BrowserTesting::setUpForTest($this);
+
+        return $this;
     }
 
     /**

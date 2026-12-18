@@ -169,7 +169,7 @@ npm install --save-dev playwright
 npx playwright install chromium
 ```
 
-Browser testing needs a test case extending `Orchestra\Testbench\TestCase`. Turn it on with the `WithBrowser` trait or the `usesBrowser()` function.
+Browser testing needs a test case extending `Orchestra\Testbench\TestCase`. Turn it on with the `WithBrowser` trait, or with `usesBrowser()` for a test file or a single test.
 
 When `pestphp/pest-plugin-browser` isn't installed, tests that use browser testing are skipped instead of failing.
 
@@ -216,19 +216,28 @@ it('can visit the dashboard', function () {
 });
 ```
 
-Called inside `it()`, `test()` or `beforeEach()`, it uses browser testing for that test only. Call it before the test visits any page:
+To use browser testing for a single test, chain `->usesBrowser()` onto `it()` or `test()`. Browser testing is set up while the test sets up, before `beforeEach()` runs:
 
 ```php
-use function Orchestra\Testbench\Pest\usesBrowser;
-
 it('can visit the settings page', function () {
-    usesBrowser();
-
     visit('/settings')->assertSee('Settings');
-});
+})->usesBrowser();
 ```
 
-`usesBrowser()` throws a `RuntimeException` when it is called inside a test whose test case doesn't extend `Orchestra\Testbench\TestCase`. It does nothing inside a test whose test case already uses `WithBrowser`.
+Chain it onto `describe()` to use browser testing for every test in the group. Pest runs calls chained onto `describe()` with `beforeEach()`, so browser testing is set up then.
+
+```php
+describe('settings', function () {
+    it('can visit the settings page', function () {
+        visit('/settings')->assertSee('Settings');
+    });
+})->usesBrowser();
+```
+
+`usesBrowser()` throws a `RuntimeException` when the test case doesn't extend `Orchestra\Testbench\TestCase`. It does nothing when the test case already uses `WithBrowser`.
+
+> [!NOTE]
+> Calling `usesBrowser()` inside `it()`, `test()` or `beforeEach()` still works, but is deprecated. Chain it onto the test instead.
 
 ### `beforeBrowserRequest()`
 
@@ -246,7 +255,7 @@ it('can visit the dashboard', function () {
 });
 ```
 
-Like `defineWebRoutes()`, call `beforeBrowserRequest()` at the top of the test file. The callback runs for every test in that file, whether the test uses browser testing through `WithBrowser` or `usesBrowser()`. It is bound to the test case, so it can use `$this`.
+Like `defineWebRoutes()`, call `beforeBrowserRequest()` at the top of the test file. The callback runs for every test in that file, whether the test uses browser testing through `WithBrowser`, `usesBrowser()` or `->usesBrowser()`. It is bound to the test case, so it can use `$this`.
 
 `beforeBrowserRequest()` also works with [Testbench Dusk](https://github.com/orchestral/testbench-dusk) (v11.7.0 or later) when it serves the application itself. The Dusk server runs in its own process, so the callback is passed to `beforeServingApplication()`, which serializes it and runs it for each request the server handles. In this case the callback can't use `$this` or variables from the test, and a `beforeServingApplication()` call in the test replaces it.
 
