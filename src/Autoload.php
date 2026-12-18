@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Support\Arr;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Orchestra\Testbench\TestCase;
+use Pest\PendingCalls\UsesCall;
 use Pest\Plugin;
 use Pest\Support\Backtrace;
 use Pest\TestSuite;
@@ -127,22 +128,25 @@ function beforeBrowserRequest(Closure $callback): void
  * Use Pest browser testing (Playwright) without adding `WithBrowser` to the test case.
  *
  * Call it at the top of a test file to use browser testing for every test in the file, or inside `it()`,
- * `test()` or `beforeEach()` to use it for that test only.
+ * `test()` or `beforeEach()` to use it for that test only. Tests are skipped when Pest's browser plugin
+ * isn't installed.
  *
  * @throws \RuntimeException
  */
 function usesBrowser(): void
 {
-    BrowserTesting::ensureBrowserPluginIsInstalled();
-
     $testCase = TestSuite::getInstance()->test;
 
-    // Outside a running test: add `WithBrowser` to the class Pest generates for the test file.
+    // Outside a running test: add `WithBrowser` to the class Pest generates for the test file. Each test is
+    // skipped when it sets up, if Pest's browser plugin isn't installed.
     if (\is_null($testCase)) {
-        uses(WithBrowser::class);
+        // Not `uses()`: on older Pest versions, it binds the traits to the file calling it, which is this one.
+        new UsesCall(Backtrace::testFile(), [WithBrowser::class]);
 
         return;
     }
+
+    BrowserTesting::skipUnlessBrowserPluginIsInstalled();
 
     if (! $testCase instanceof TestCase) {
         throw new RuntimeException('Browser testing requires a Testbench test case.');
