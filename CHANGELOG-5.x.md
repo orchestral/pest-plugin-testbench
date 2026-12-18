@@ -2,6 +2,19 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/pest-plugin-testbench`.
 
+## 5.3.0
+
+Released: 2026-12-18
+
+### Added
+
+* Add `usesBrowserOrFail()`.
+
+### Changes
+
+* Support `usesTestingFeature()` on individual tests.
+* Support chaining `usesBrowser()` on tests.
+
 ## 5.2.0
 
 Released: 2026-12-18
