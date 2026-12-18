@@ -34,6 +34,12 @@ final class Hook
      */
     public static function attach(string $type, string $fileOrMethod, Closure|array|null $callback = null): void
     {
+        $existing = self::$cachedHooks[$type][$fileOrMethod] ?? null;
+
+        if (\is_array($existing) && \is_array($callback)) {
+            $callback = array_merge($existing, $callback);
+        }
+
         self::$cachedHooks[$type][$fileOrMethod] = $callback;
     }
 
