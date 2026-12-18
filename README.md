@@ -41,9 +41,9 @@ uses(Tests\TestCase::class)->in('Feature', 'Unit');
 | Pest | PHP | Testbench |
 | --- | --- | --- |
 | 5.x | 8.4+ | 11.x |
-| 4.x | 8.2+ | 10.x |
-| 3.x | 8.2+ | 9.x |
-| 2.x | 8.1+ | 8.x |
+| 4.x | 8.3+ | 9.x, 10.x, 11.x |
+| 3.x | 8.2+ | 9.x, 10.x |
+| 2.x | 8.1+ | 8.x, 9.x |
 
 ## Usage
 
