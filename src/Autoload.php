@@ -148,6 +148,33 @@ function usesBrowser(): void
 }
 
 /**
+ * Use Pest browser testing (Playwright), like `usesBrowser()`, but fail tests instead of skipping them when
+ * Pest's browser plugin isn't installed.
+ *
+ * Call it at the top of a test file to use browser testing for every test in the file. To use browser testing
+ * for a single test, chain it onto the test instead: `it(...)->usesBrowserOrFail()`.
+ *
+ * @throws \RuntimeException
+ */
+function usesBrowserOrFail(): void
+{
+    // Outside a running test: add `WithBrowser` to the class Pest generates for the test file, and fail each
+    // test when it sets up, if Pest's browser plugin isn't installed.
+    if (\is_null($testCase = TestSuite::getInstance()->test)) {
+        $filename = Backtrace::testFile();
+
+        BrowserTesting::$failingWithoutBrowserPlugin[$filename] = true;
+
+        // Not `uses()`: on older Pest versions, it binds the traits to the file calling it, which is this one.
+        new UsesCall($filename, [WithBrowser::class]);
+
+        return;
+    }
+
+    BrowserTesting::bindTo($testCase, orFail: true);
+}
+
+/**
  * Use testing feature for the test case.
  *
  * @param  object  ...$attributes
