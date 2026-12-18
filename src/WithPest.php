@@ -2,9 +2,11 @@
 
 namespace Orchestra\Testbench\Pest;
 
+use Attribute;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Orchestra\Testbench\Dusk\Concerns\CanServeSite;
 use Pest\Support\Closure;
+use Pest\Support\Reflection;
 use Pest\TestSuite;
 
 trait WithPest
@@ -38,6 +40,8 @@ trait WithPest
      */
     protected function setUpTheEnvironmentUsingPest(): void
     {
+        $this->setUpTestingFeaturesForTestUsingPest();
+
         $setUp = Hook::unpack('@setUp', self::$__filename) ?? function ($parent): void {
             value($parent);
         };
@@ -54,6 +58,36 @@ trait WithPest
             value(Closure::bind($beforeApplicationDestroyed, $this));
             value(Closure::bind($setUp, $this), $parent);
         });
+    }
+
+    /**
+     * Register testing features chained on the test, e.g. `it(...)->usesTestingFeature(...)`.
+     *
+     * Pest runs chained calls inside the test body, after the application is created, which is too late for
+     * testing features. Register them as method testing features instead, and skip the chained call.
+     */
+    protected function setUpTestingFeaturesForTestUsingPest(): void
+    {
+        $testCase = TestSuite::getInstance()->tests->get(self::$__filename);
+
+        if (\is_null($testCase) || ! $testCase->hasMethod($this->name())) {
+            return;
+        }
+
+        /** @var array<int, \Pest\Support\HigherOrderMessage> $messages */
+        $messages = Reflection::getPropertyValue($testCase->getMethod($this->name())->chains, 'messages');
+
+        foreach ($messages as $message) {
+            if ($message->name !== 'usesTestingFeature') {
+                continue;
+            }
+
+            $message->when(fn (): bool => false);
+
+            foreach ($message->arguments ?? [] as $attribute) {
+                static::usesTestingFeature($attribute, Attribute::TARGET_METHOD);
+            }
+        }
     }
 
     /**
@@ -158,6 +192,79 @@ trait WithPest
         if (static::usesTestingConcern(WithBrowser::class)) {
             $this->setUpBrowserTestingForPlaywrightUsingPest();
         }
+
+        if (! \is_null($chained = $this->resolveChainedUsesBrowserUsingPest())) {
+            BrowserTesting::bindTo($this, orFail: $chained === 'usesBrowserOrFail');
+        }
+    }
+
+    /**
+     * Resolve `usesBrowser()` or `usesBrowserOrFail()` chained on the test, e.g. `it(...)->usesBrowser()`.
+     *
+     * Pest runs chained calls inside the test body, after `beforeEach()`. Browser testing is set up here
+     * instead, while the test sets up, and the chained call is skipped. `usesBrowserOrFail()` wins when both
+     * are chained.
+     *
+     * @return 'usesBrowser'|'usesBrowserOrFail'|null
+     */
+    protected function resolveChainedUsesBrowserUsingPest(): ?string
+    {
+        $testCase = TestSuite::getInstance()->tests->get(self::$__filename);
+
+        if (\is_null($testCase) || ! $testCase->hasMethod($this->name())) {
+            return null;
+        }
+
+        /** @var array<int, \Pest\Support\HigherOrderMessage> $messages */
+        $messages = Reflection::getPropertyValue($testCase->getMethod($this->name())->chains, 'messages');
+
+        $chained = null;
+
+        foreach ($messages as $message) {
+            if (! \in_array($message->name, ['usesBrowser', 'usesBrowserOrFail'], true)) {
+                continue;
+            }
+
+            $message->when(fn (): bool => false);
+
+            if ($chained !== 'usesBrowserOrFail') {
+                $chained = $message->name;
+            }
+        }
+
+        return $chained;
+    }
+
+    /**
+     * Use Pest browser testing (Playwright) for the test.
+     *
+     * Chained on `it()` or `test()`, browser testing is set up while the test sets up. Chained on `describe()`,
+     * it is set up before each test in the group, when `beforeEach()` runs.
+     *
+     * @return $this
+     *
+     * @throws \RuntimeException
+     */
+    public function usesBrowser()
+    {
+        BrowserTesting::bindTo($this);
+
+        return $this;
+    }
+
+    /**
+     * Use Pest browser testing (Playwright) for the test, like `usesBrowser()`, but fail the test instead of
+     * skipping it when Pest's browser plugin isn't installed.
+     *
+     * @return $this
+     *
+     * @throws \RuntimeException
+     */
+    public function usesBrowserOrFail()
+    {
+        BrowserTesting::bindTo($this, orFail: true);
+
+        return $this;
     }
 
     /**
