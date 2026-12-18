@@ -32,6 +32,11 @@ final class BrowserTesting
     public static string $browserPlugin = BrowserPlugin::class;
 
     /**
+     * The test case browser testing is currently set up for.
+     */
+    private static ?TestCase $testCase = null;
+
+    /**
      * Skip the current test unless Pest's browser plugin is installed.
      *
      * @throws \PHPUnit\Framework\SkippedWithMessageException
@@ -41,6 +46,31 @@ final class BrowserTesting
         if (! class_exists(self::$browserPlugin)) {
             Assert::markTestSkipped('Browser testing requires `pestphp/pest-plugin-browser`.');
         }
+    }
+
+    /**
+     * Set up browser testing for a single test whose test case doesn't use `WithBrowser`.
+     *
+     * Browser testing is torn down when the test's application is destroyed.
+     *
+     * @throws \RuntimeException
+     */
+    public static function bindTo(object $testCase): void
+    {
+        self::skipUnlessBrowserPluginIsInstalled();
+
+        if (! $testCase instanceof TestCase) {
+            throw new RuntimeException('Browser testing requires a Testbench test case.');
+        }
+
+        // Already set up, by `WithBrowser` or an earlier `usesBrowser()` for the same test.
+        if (self::$testCase === $testCase || \in_array(WithBrowser::class, class_uses_recursive($testCase), true)) {
+            return;
+        }
+
+        self::setUpTheTestEnvironment($testCase);
+
+        $testCase->beforeApplicationDestroyed(static fn () => self::tearDownTheTestEnvironment());
     }
 
     /**
@@ -70,6 +100,8 @@ final class BrowserTesting
             BeforeBrowserRequest::$callbacks[] = PestClosure::bind($callback, $testCase, $testCase::class);
         }
 
+        self::$testCase = $testCase;
+
         self::markAsBrowserTest($testCase);
     }
 
@@ -78,6 +110,8 @@ final class BrowserTesting
      */
     public static function tearDownTheTestEnvironment(): void
     {
+        self::$testCase = null;
+
         BeforeBrowserRequest::flushState();
     }
 
