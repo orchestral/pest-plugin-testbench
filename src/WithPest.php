@@ -193,35 +193,42 @@ trait WithPest
             $this->setUpBrowserTestingForPlaywrightUsingPest();
         }
 
-        if ($this->hasChainedUsesBrowserUsingPest()) {
-            BrowserTesting::bindTo($this);
+        if (! \is_null($chained = $this->resolveChainedUsesBrowserUsingPest())) {
+            BrowserTesting::bindTo($this, orFail: $chained === 'usesBrowserOrFail');
         }
     }
 
     /**
-     * Determine if `usesBrowser()` is chained on the test, e.g. `it(...)->usesBrowser()`.
+     * Resolve `usesBrowser()` or `usesBrowserOrFail()` chained on the test, e.g. `it(...)->usesBrowser()`.
      *
      * Pest runs chained calls inside the test body, after `beforeEach()`. Browser testing is set up here
-     * instead, while the test sets up, and the chained call is skipped.
+     * instead, while the test sets up, and the chained call is skipped. `usesBrowserOrFail()` wins when both
+     * are chained.
+     *
+     * @return 'usesBrowser'|'usesBrowserOrFail'|null
      */
-    protected function hasChainedUsesBrowserUsingPest(): bool
+    protected function resolveChainedUsesBrowserUsingPest(): ?string
     {
         $testCase = TestSuite::getInstance()->tests->get(self::$__filename);
 
         if (\is_null($testCase) || ! $testCase->hasMethod($this->name())) {
-            return false;
+            return null;
         }
 
         /** @var array<int, \Pest\Support\HigherOrderMessage> $messages */
         $messages = Reflection::getPropertyValue($testCase->getMethod($this->name())->chains, 'messages');
 
-        $chained = false;
+        $chained = null;
 
         foreach ($messages as $message) {
-            if ($message->name === 'usesBrowser') {
-                $message->when(fn (): bool => false);
+            if (! \in_array($message->name, ['usesBrowser', 'usesBrowserOrFail'], true)) {
+                continue;
+            }
 
-                $chained = true;
+            $message->when(fn (): bool => false);
+
+            if ($chained !== 'usesBrowserOrFail') {
+                $chained = $message->name;
             }
         }
 
@@ -241,6 +248,21 @@ trait WithPest
     public function usesBrowser()
     {
         BrowserTesting::bindTo($this);
+
+        return $this;
+    }
+
+    /**
+     * Use Pest browser testing (Playwright) for the test, like `usesBrowser()`, but fail the test instead of
+     * skipping it when Pest's browser plugin isn't installed.
+     *
+     * @return $this
+     *
+     * @throws \RuntimeException
+     */
+    public function usesBrowserOrFail()
+    {
+        BrowserTesting::bindTo($this, orFail: true);
 
         return $this;
     }

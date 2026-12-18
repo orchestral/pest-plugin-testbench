@@ -37,27 +37,45 @@ final class BrowserTesting
     private static ?TestCase $testCase = null;
 
     /**
-     * Skip the current test unless Pest's browser plugin is installed.
+     * The test files that fail, instead of being skipped, without Pest's browser plugin.
+     *
+     * @var array<string, true>
+     */
+    public static array $failingWithoutBrowserPlugin = [];
+
+    /**
+     * Skip the current test unless Pest's browser plugin is installed, or fail it when `$orFail` is true or the
+     * test file uses `usesBrowserOrFail()`.
      *
      * @throws \PHPUnit\Framework\SkippedWithMessageException
+     * @throws \PHPUnit\Framework\AssertionFailedError
      */
-    public static function skipUnlessBrowserPluginIsInstalled(): void
+    public static function skipUnlessBrowserPluginIsInstalled(?bool $orFail = null): void
     {
-        if (! class_exists(self::$browserPlugin)) {
-            Assert::markTestSkipped('Browser testing requires `pestphp/pest-plugin-browser`.');
+        if (class_exists(self::$browserPlugin)) {
+            return;
         }
+
+        $message = 'Browser testing requires `pestphp/pest-plugin-browser`.';
+
+        if ($orFail ?? isset(self::$failingWithoutBrowserPlugin[TestSuite::getInstance()->getFilename()])) {
+            Assert::fail($message);
+        }
+
+        Assert::markTestSkipped($message);
     }
 
     /**
      * Set up browser testing for a single test whose test case doesn't use `WithBrowser`.
      *
-     * Browser testing is torn down when the test's application is destroyed.
+     * Browser testing is torn down when the test's application is destroyed. Without Pest's browser plugin,
+     * the test is skipped, or fails when `$orFail` is true.
      *
      * @throws \RuntimeException
      */
-    public static function bindTo(object $testCase): void
+    public static function bindTo(object $testCase, bool $orFail = false): void
     {
-        self::skipUnlessBrowserPluginIsInstalled();
+        self::skipUnlessBrowserPluginIsInstalled($orFail ?: null);
 
         if (! $testCase instanceof TestCase) {
             throw new RuntimeException('Browser testing requires a Testbench test case.');

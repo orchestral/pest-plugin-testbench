@@ -185,7 +185,7 @@ npx playwright install chromium
 
 Browser testing needs a test case extending `Orchestra\Testbench\TestCase`. Turn it on with the `WithBrowser` trait, or with `usesBrowser()` for a test file or a single test.
 
-When `pestphp/pest-plugin-browser` isn't installed, tests that use browser testing are skipped instead of failing.
+When `pestphp/pest-plugin-browser` isn't installed, tests that use browser testing are skipped instead of failing. Use [`usesBrowserOrFail()`](#usesbrowserorfail) to make them fail instead.
 
 Either way, every test that uses browser testing is marked as a browser test. Tests that use page objects or other helpers that call `visit()` for them still start Playwright. On its own, Pest only detects tests under `tests/Browser` and tests that call `visit()` directly.
 
@@ -252,6 +252,28 @@ describe('settings', function () {
 
 > [!NOTE]
 > Calling `usesBrowser()` inside `it()`, `test()` or `beforeEach()` still works, but is deprecated. Chain it onto the test instead.
+
+### `usesBrowserOrFail()`
+
+`usesBrowserOrFail()` works like `usesBrowser()`, at the top of a test file or chained onto `it()`, `test()` or `describe()`. When `pestphp/pest-plugin-browser` isn't installed, the tests fail instead of being skipped. Use it when the browser tests must run, such as in CI:
+
+```php
+use function Orchestra\Testbench\Pest\usesBrowserOrFail;
+
+usesBrowserOrFail();
+
+it('can visit the dashboard', function () {
+    visit('/dashboard')->assertSee('Dashboard');
+});
+```
+
+For a single test:
+
+```php
+it('can visit the settings page', function () {
+    visit('/settings')->assertSee('Settings');
+})->usesBrowserOrFail();
+```
 
 ### `beforeBrowserRequest()`
 
