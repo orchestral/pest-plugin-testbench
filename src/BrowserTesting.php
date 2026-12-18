@@ -1,0 +1,97 @@
+<?php
+
+namespace Orchestra\Testbench\Pest;
+
+use Closure;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Foundation\Http\Kernel as FoundationHttpKernel;
+use Orchestra\Testbench\Pest\Http\Middleware\BeforeBrowserRequest;
+use Orchestra\Testbench\TestCase;
+use Pest\Browser\Plugin as BrowserPlugin;
+use Pest\Browser\ServerManager;
+use Pest\Browser\Support\Screenshot;
+use Pest\Browser\Support\Trace;
+use Pest\Plugins\Parallel;
+use Pest\Support\Closure as PestClosure;
+use Pest\TestSuite;
+use RuntimeException;
+
+/**
+ * Set up Pest browser testing (Playwright) for a Testbench test case.
+ *
+ * @internal
+ */
+final class BrowserTesting
+{
+    /**
+     * Ensure Pest's browser plugin is installed.
+     *
+     * @throws \RuntimeException
+     */
+    public static function ensureBrowserPluginIsInstalled(): void
+    {
+        if (! class_exists(BrowserPlugin::class)) {
+            throw new RuntimeException('Browser testing requires `pestphp/pest-plugin-browser`.');
+        }
+    }
+
+    /**
+     * Set up browser testing for the test case.
+     */
+    public static function setUpTheTestEnvironment(TestCase $testCase): void
+    {
+        self::ensureBrowserPluginIsInstalled();
+
+        BeforeBrowserRequest::flushState();
+
+        $app = (fn () => $this->app)->call($testCase);
+
+        if (\is_null($app)) {
+            throw new RuntimeException('Browser testing requires the test case to have created its application.');
+        }
+
+        $kernel = $app->make(HttpKernel::class);
+
+        if (! $kernel instanceof FoundationHttpKernel) {
+            throw new RuntimeException('Browser testing requires an HTTP kernel extending `Illuminate\\Foundation\\Http\\Kernel`.');
+        }
+
+        $kernel->prependMiddleware(BeforeBrowserRequest::class);
+
+        if (($callback = Hook::unpack('@beforeBrowserRequest', TestSuite::getInstance()->getFilename())) instanceof Closure) {
+            BeforeBrowserRequest::$callbacks[] = PestClosure::bind($callback, $testCase, $testCase::class);
+        }
+
+        self::markAsBrowserTest($testCase);
+    }
+
+    /**
+     * Tear down browser testing for the test case.
+     */
+    public static function tearDownTheTestEnvironment(): void
+    {
+        BeforeBrowserRequest::flushState();
+    }
+
+    /**
+     * Mark the test as a Pest browser test.
+     *
+     * Pest only detects browser tests under `tests/Browser` or calling `visit()` directly in the test, so tests
+     * using page objects or other helpers would otherwise never start Playwright.
+     */
+    public static function markAsBrowserTest(TestCase $testCase): void
+    {
+        if (Parallel::isWorker() === false && BrowserPlugin::$booted === false) {
+            BrowserPlugin::$booted = true;
+
+            ServerManager::instance()->playwright()->start();
+            Screenshot::cleanup();
+
+            if (class_exists(Trace::class)) {
+                Trace::cleanup();
+            }
+        }
+
+        $testCase->__markAsBrowserTest(); // @phpstan-ignore method.notFound
+    }
+}

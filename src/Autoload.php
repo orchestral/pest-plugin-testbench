@@ -5,8 +5,11 @@ namespace Orchestra\Testbench\Pest;
 use Closure;
 use Illuminate\Support\Arr;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
+use Orchestra\Testbench\TestCase;
 use Pest\Plugin;
 use Pest\Support\Backtrace;
+use Pest\TestSuite;
+use RuntimeException;
 
 Plugin::uses(WithPest::class);
 
@@ -108,6 +111,51 @@ function afterApplicationCreated(Closure $callback): void
 function beforeApplicationDestroyed(Closure $callback): void
 {
     Hook::attach('@beforeApplicationDestroyed', Backtrace::testFile(), $callback);
+}
+
+/**
+ * Define a callback to run before each request the browser makes, when the test uses `WithBrowser` or `usesBrowser()`.
+ *
+ * @param  \Closure(\Illuminate\Foundation\Application, \Illuminate\Contracts\Config\Repository):void  $callback
+ */
+function beforeBrowserRequest(Closure $callback): void
+{
+    Hook::attach('@beforeBrowserRequest', Backtrace::testFile(), $callback);
+}
+
+/**
+ * Use Pest browser testing (Playwright) without adding `WithBrowser` to the test case.
+ *
+ * Call it at the top of a test file to use browser testing for every test in the file, or inside `it()`,
+ * `test()` or `beforeEach()` to use it for that test only.
+ *
+ * @throws \RuntimeException
+ */
+function usesBrowser(): void
+{
+    BrowserTesting::ensureBrowserPluginIsInstalled();
+
+    $testCase = TestSuite::getInstance()->test;
+
+    // Outside a running test: add `WithBrowser` to the class Pest generates for the test file.
+    if (\is_null($testCase)) {
+        uses(WithBrowser::class);
+
+        return;
+    }
+
+    if (! $testCase instanceof TestCase) {
+        throw new RuntimeException('Browser testing requires a Testbench test case.');
+    }
+
+    // Inside a running test: set up the test case directly, unless `WithBrowser` already has.
+    if (\in_array(WithBrowser::class, class_uses_recursive($testCase), true)) {
+        return;
+    }
+
+    BrowserTesting::setUpTheTestEnvironment($testCase);
+
+    $testCase->beforeApplicationDestroyed(static fn () => BrowserTesting::tearDownTheTestEnvironment());
 }
 
 /**

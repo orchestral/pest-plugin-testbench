@@ -27,6 +27,7 @@ final class Hook
         '@afterApplicationCreated' => [],
         '@beforeApplicationDestroyed' => [],
         '@usesTestingFeature' => [],
+        '@beforeBrowserRequest' => [],
     ];
 
     /**

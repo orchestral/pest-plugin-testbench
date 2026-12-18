@@ -25,10 +25,14 @@
     },
     "require-dev": {
         "laravel/pint": "^1.24",
-        "orchestra/testbench-dusk": "^11.0.0",
+        "orchestra/testbench-dusk": "^11.7.0",
+        "pestphp/pest-plugin-browser": "^5.0",
         "phpstan/phpstan": "^2.1.12",
         "rector/rector": "^2.0.11",
         "symfony/var-dumper": "^7.0|^8.0"
+    },
+    "suggest": {
+        "pestphp/pest-plugin-browser": "Required to use the `Orchestra\\Testbench\\Pest\\WithBrowser` trait (^5.0)."
     },
     "extra": {
         "pest": {
@@ -56,7 +60,7 @@
             "@php vendor/bin/pint --ansi --parallel",
             "@php vendor/bin/phpstan analyse --verbose --ansi"
         ],
-        "test": "@php vendor/bin/pest --colors=always",
+        "test:unit": "@php vendor/bin/pest --colors=always",
         "dusk:prepare": "@php vendor/bin/dusk-updater detect --auto-update --ansi",
         "dusk:serve": [
             "@php vendor/bin/testbench-dusk package:create-sqlite-db --ansi",
@@ -65,6 +69,19 @@
         "dusk": [
             "@dusk:prepare",
             "@php vendor/bin/pest -c phpunit.dusk.xml --colors=always"
+        ],
+        "playwright:prepare": [
+            "npm install --no-audit --no-fund",
+            "npx playwright install chromium"
+        ],
+        "playwright": [
+            "@playwright:prepare",
+            "@php vendor/bin/pest -c phpunit.playwright.xml --colors=always"
+        ],
+        "test": [
+            "Composer\\Config::disableProcessTimeout",
+            "@test:unit",
+            "@playwright"
         ],
         "ci": [
             "@lint",

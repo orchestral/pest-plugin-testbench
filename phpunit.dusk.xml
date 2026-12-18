@@ -23,7 +23,8 @@
 >
     <testsuites>
         <testsuite name="default">
-            <directory suffix=".php">./tests/Browser</directory>
+            <directory suffix=".php">./tests/Dusk</directory>
+            <directory suffix=".php">./tests/DuskServing</directory>
         </testsuite>
     </testsuites>
     <source>
@@ -33,5 +34,6 @@
     </source>
     <php>
         <server name="DB_CONNECTION" value="sqlite"/>
+        <env name="DUSK_SERVE_PORT" value="8000"/>
     </php>
 </phpunit>
