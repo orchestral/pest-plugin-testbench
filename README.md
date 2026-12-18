@@ -212,6 +212,24 @@ Like `defineWebRoutes()`, call `beforeBrowserRequest()` at the top of the test f
 Documentation for Workbench can be found on the [packages.tools/workbench](https://packages.tools/workbench).
 -->
 
+## Running the tests
+
+`composer test` runs the main test suite and the Playwright browser tests. It installs Playwright and Chromium with npm first, so it needs Node.js. To run only the main test suite, use `composer test:unit`.
+
+The Dusk tests aren't part of `composer test`. They need the application served separately, so start the server in one terminal:
+
+```bash
+composer dusk:serve
+```
+
+Then run the Dusk tests in another terminal:
+
+```bash
+DUSK_SERVE_PORT=8000 composer dusk
+```
+
+`composer dusk` installs the ChromeDriver version matching your Chrome, and Testbench Dusk starts ChromeDriver for the tests. Set `DUSK_SERVE_PORT=8000` because `composer dusk:serve` serves on port 8000, and the Dusk tests look for port 8001 by default.
+
 ## Contributing
 
 Thank you for considering contributing to Workbench! You can read the contribution guide [here](CONTRIBUTING.md).
