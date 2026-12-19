@@ -2,6 +2,20 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/pest-plugin-testbench`.
 
+## 4.4.1
+
+Released: 2026-12-19
+
+### Changes
+
+* Update minimum support for Testbench v9.21.0+. ([v9.16.0...v9.21.0](https://github.com/orchestral/testbench/compare/v9.16.0...v9.21.0))
+* Update minimum support for Testbench v10.15.0+. ([v10.9.0...v10.15.0](https://github.com/orchestral/testbench/compare/v10.9.0...v10.15.0))
+* Update minimum support for Testbench v11.4.1+. ([v11.0.0...v11.4.1](https://github.com/orchestral/testbench/compare/v11.0.0...v11.4.1))
+* Update minimum support for Testbench Core v9.26.0+. ([v9.24.1...v9.26.0](https://github.com/orchestral/testbench-core/compare/v9.24.1...v9.26.0))
+* Update minimum support for Testbench Core v10.18.0+. ([v10.16.2...v10.18.0](https://github.com/orchestral/testbench-core/compare/v10.16.2...v10.18.0))
+* Update minimum support for Testbench Core v11.8.0+. ([v11.6.2...v11.8.0](https://github.com/orchestral/testbench-core/compare/v11.6.2...v11.8.0))
+* Run `afterApplicationCreated()` and `beforeApplicationDestroyed()` hooks at the right time.
+
 ## 4.4.0
 
 Released: 2026-12-18
