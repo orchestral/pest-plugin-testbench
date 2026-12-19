@@ -46,16 +46,18 @@ trait WithPest
             value($parent);
         };
 
-        $afterApplicationCreated = Hook::unpack('@afterApplicationCreated', self::$__filename) ?? function (): void {
-            //
-        };
-        $beforeApplicationDestroyed = Hook::unpack('@beforeApplicationDestroyed', self::$__filename) ?? function (): void {
-            //
-        };
+        $afterApplicationCreated = Hook::unpack('@afterApplicationCreated', self::$__filename);
+        $beforeApplicationDestroyed = Hook::unpack('@beforeApplicationDestroyed', self::$__filename);
 
         $this->setUpTheEnvironmentUsing(function ($parent) use ($setUp, $afterApplicationCreated, $beforeApplicationDestroyed): void {
-            value(Closure::bind($afterApplicationCreated, $this));
-            value(Closure::bind($beforeApplicationDestroyed, $this));
+            if ($afterApplicationCreated instanceof \Closure) {
+                $this->afterApplicationCreated(Closure::bind($afterApplicationCreated, $this));
+            }
+
+            if ($beforeApplicationDestroyed instanceof \Closure) {
+                $this->beforeApplicationDestroyed(Closure::bind($beforeApplicationDestroyed, $this));
+            }
+
             value(Closure::bind($setUp, $this), $parent);
         });
     }

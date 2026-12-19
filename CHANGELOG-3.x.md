@@ -2,6 +2,14 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/pest-plugin-testbench`.
 
+## 3.5.0
+
+Released: 2026-12-18
+
+### Changes
+
+* Support `usesTestingFeature()` on individual tests.
+
 ## 3.4.1
 
 Released: 2026-12-18
