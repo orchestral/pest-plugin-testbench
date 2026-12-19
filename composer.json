@@ -18,14 +18,14 @@
     },
     "require": {
         "php": "^8.2",
-        "orchestra/testbench": "^9.16.0|^10.9.0",
-        "orchestra/testbench-core": "^9.24.1|^10.16.2",
+        "orchestra/testbench": "^9.21.0|^10.15.0",
+        "orchestra/testbench-core": "^9.26.0|^10.18.0",
         "pestphp/pest": "^3.8.2",
         "pestphp/pest-plugin-laravel": "^3.2"
     },
     "require-dev": {
         "laravel/pint": "^1.24",
-        "orchestra/testbench-dusk": "^9.18.0|^10.6.0",
+        "orchestra/testbench-dusk": "^9.22.0|^10.13.0",
         "phpstan/phpstan": "^2.1.12",
         "rector/rector": "^2.0.11",
         "symfony/var-dumper": "^7.0"
