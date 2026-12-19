@@ -18,8 +18,8 @@
     },
     "require": {
         "php": "^8.3",
-        "orchestra/testbench": "^9.16.0|^10.9.0|^11.0.0",
-        "orchestra/testbench-core": "^9.24.1|^10.16.2|^11.6.2",
+        "orchestra/testbench": "^9.21.0|^10.15.0|^11.4.1",
+        "orchestra/testbench-core": "^9.26.0|^10.18.0|^11.8.0",
         "pestphp/pest": "^4.0.0",
         "pestphp/pest-plugin-laravel": "^4.0.0"
     },
